@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none';">
+  <title>NovaCraft Studio (@z121245017-ai) — Offline-First DevSecOps, MCP &amp; Protocol Engineering</title>
+  <meta name="description" content="NovaCraft Studio (@z121245017-ai): 13 containerized MCP servers &amp; @v1 GitHub Actions, embedded offline package.json/lockfile license &amp; postinstall scanner, deterministic financial calculators, and x402 APIs.">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="masthead">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">NC</span>
+        <div class="brand-text">
+          <div class="brand-name">
+            <span>NovaCraft Studio</span>
+            <span class="brand-handle">@z121245017-ai</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="masthead-actions" aria-label="Primary Navigation">
+        <a class="nav-link" href="#supply-chain-scanner" data-i18n="navScanner">Supply-Chain Scanner</a>
+        <a class="nav-link" href="#catalog" data-nav-jump="mcp" data-i18n="navMcp">13 MCP &amp; Actions</a>
+        <a class="nav-link" href="#catalog" data-nav-jump="desks" data-i18n="navDesks">Live Workbenches</a>
+        <a class="nav-link" href="https://github.com/z121245017-ai" target="_blank" rel="noopener noreferrer" data-i18n="navGithub">GitHub @z121245017-ai</a>
+        <div class="lang-switch" role="group" aria-label="Language Switcher">
+          <button type="button" class="lang-btn active" data-lang-btn="en">EN</button>
+          <button type="button" class="lang-btn" data-lang-btn="zh">中文</button>
+        </div>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="eyebrow" data-i18n="eyebrow">NovaCraft Engineering Studio · Offline-First DevSecOps &amp; Protocol Tooling</div>
+      <h1 data-i18n="heroTitle">Deterministic CLI/MCP Security Gates, Financial Calculators &amp; Protocol Workbenches.</h1>
+      <p class="hero-lead" data-i18n="heroLead">Zero-dependency Node.js MCP servers, @v1 GitHub Actions, browser-resident binary &amp; actuarial studios, and HTTP 402 (x402) USDC micropayment endpoints.</p>
+
+      <div class="stat-strip">
+        <div class="stat-cell">
+          <div class="stat-val" data-i18n="statMcpVal">13</div>
+          <div class="stat-lbl" data-i18n="statMcpLbl">Glama-Verified MCP Servers</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-val" data-i18n="statActionsVal">9</div>
+          <div class="stat-lbl" data-i18n="statActionsLbl">GitHub Actions (@v1)</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-val" data-i18n="statDesksVal">10</div>
+          <div class="stat-lbl" data-i18n="statDesksLbl">Live Web &amp; Alipay Desks</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-val" data-i18n="statCspVal">connect-src 'none'</div>
+          <div class="stat-lbl" data-i18n="statCspLbl">Browser Scanner Isolation</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Embedded Live Utility Widget -->
+    <section id="supply-chain-scanner" class="scanner-section" aria-labelledby="scannerHeading">
+      <div class="scanner-header">
+        <div class="scanner-title-group">
+          <div class="scanner-kicker" data-i18n="scannerKicker">Embedded Local Utility · Runs 100% In-Browser</div>
+          <h2 id="scannerHeading" data-i18n="scannerTitle">Offline package.json &amp; Lockfile License + postinstall Supply-Chain Quick Scanner</h2>
+          <p class="scanner-sub" data-i18n="scannerSub">Paste any package.json or package-lock.json snippet to flag AGPL-3.0 / SSPL / BUSL-1.1 SaaS copyleft contamination, wildcard * or git+http:// specs, and preinstall/postinstall shell hooks.</p>
+        </div>
+        <div class="preset-bar">
+          <button type="button" class="btn btn-mono" id="presetBtn1" data-preset="saas_package_json" data-i18n="preset1">Sample 1: Risky SaaS package.json</button>
+          <button type="button" class="btn btn-mono" id="presetBtn2" data-preset="contaminated_lockfile" data-i18n="preset2">Sample 2: Lockfile v3 Copyleft</button>
+          <button type="button" class="btn btn-mono" id="presetBtnClean" data-preset="clean_baseline" data-i18n="presetClean">Clean Baseline</button>
+        </div>
+      </div>
+
+      <div class="scanner-grid">
+        <div class="scanner-input-pane">
+          <div class="pane-toolbar">
+            <label for="manifestInput" class="pane-label" data-i18n="inputLabel">Manifest / Lockfile JSON Input</label>
+            <button type="button" class="copy-mini" id="clearManifestBtn" data-i18n="clearBtn">Clear</button>
+          </div>
+          <textarea id="manifestInput" class="manifest-textarea" spellcheck="false" aria-label="package.json or package-lock.json content"></textarea>
+          <div class="scanner-actions-row">
+            <span class="csp-note" data-i18n="cspNote">Strict CSP connect-src 'none' · 0 bytes leave this tab</span>
+            <button type="button" class="btn btn-primary" id="runScanBtn" data-i18n="runScanBtn">Run Static Audit</button>
+          </div>
+        </div>
+
+        <div class="scanner-output-pane" aria-live="polite">
+          <div id="scannerVerdictBanner" class="verdict-banner is-neutral"></div>
+          <div id="scannerFindingsList" class="findings-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Engineering Catalog -->
+    <section id="catalog" class="catalog-section">
+      <div class="tabs-header">
+        <div class="tab-buttons" role="tablist" aria-label="NovaCraft Engineering Catalog">
+          <button type="button" role="tab" aria-selected="true" class="tab-btn active" id="tabBtnMcp" data-tab-target="mcp">
+            <span data-i18n="tabMcpLabel">Containerized MCP Servers &amp; GitHub Actions (@v1)</span>
+            <span class="tab-count">13</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="tab-btn" id="tabBtnDesks" data-tab-target="desks">
+            <span data-i18n="tabDesksLabel">Live Web Workbenches &amp; Protocol Demos</span>
+            <span class="tab-count">10</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tab 1: 13 MCP Servers -->
+      <div id="panelMcp" role="tabpanel" aria-labelledby="tabBtnMcp">
+        <div class="filter-controls">
+          <div class="chip-group" role="group" aria-label="Category Filters">
+            <button type="button" class="chip active" data-mcp-filter="all" data-i18n="filterAll">All (13)</button>
+            <button type="button" class="chip" data-mcp-filter="action" data-i18n="filterAction">GitHub Action @v1 (9)</button>
+            <button type="button" class="chip" data-mcp-filter="security" data-i18n="filterSecurity">Security &amp; CI Gates (6)</button>
+            <button type="button" class="chip" data-mcp-filter="agent-ops" data-i18n="filterAgent">Agent &amp; Content Ops (3)</button>
+            <button type="button" class="chip" data-mcp-filter="systems" data-i18n="filterSystems">Systems &amp; Mainframe (2)</button>
+            <button type="button" class="chip" data-mcp-filter="x402" data-i18n="filterX402">x402 Micropayments (2)</button>
+          </div>
+          <input type="search" id="mcpSearchInput" class="search-input" placeholder="Search MCP servers, SPDX, OpenAPI, PostgreSQL, COBOL, QNX..." aria-label="Search MCP Servers">
+        </div>
+
+        <div id="mcpCardsGrid" class="cards-grid"></div>
+      </div>
+
+      <!-- Tab 2: Live Web Workbenches & Protocol Demos -->
+      <div id="panelDesks" class="hidden" role="tabpanel" aria-labelledby="tabBtnDesks" style="margin-top:16px">
+        <div id="desksCardsGrid" class="cards-grid"></div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div data-i18n="footerNote">NovaCraft Studio (@z121245017-ai) · MIT Open Source · Built with strict offline-first engineering.</div>
+      <div class="footer-links">
+        <a href="https://github.com/z121245017-ai" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://glama.ai/mcp/servers?query=z121245017-ai" target="_blank" rel="noopener noreferrer">Glama Directory</a>
+        <a href="https://novacraft-x402-api-981337528602.us-central1.run.app/.well-known/x402.json" target="_blank" rel="noopener noreferrer">x402 Discovery</a>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="assets/app.js"></script>
+</body>
+</html>
