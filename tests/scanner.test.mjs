@@ -83,9 +83,10 @@ test('scanManifestText handles empty input, malformed JSON, and lockfile v1 with
   assert.equal(v1Res.counts.warn, 1);
 });
 
-test('catalog exports all 20 containerized MCP servers, 15 @v1 Actions, and 11 live web workbenches', () => {
-  assert.equal(MCP_SERVERS.length, 20);
+test('catalog exports all 21 containerized MCP servers, 16 @v1 Actions, and 11 live web workbenches', () => {
+  assert.equal(MCP_SERVERS.length, 21);
   const expectedMcpSlugs = [
+    'qrvault-mcp',
     'lockshield-mcp',
     'seedmask-mcp',
     'pdfvault-mcp',
@@ -112,7 +113,7 @@ test('catalog exports all 20 containerized MCP servers, 15 @v1 Actions, and 11 l
     assert.ok(actualSlugs.has(slug), `missing MCP server slug: ${slug}`);
   }
   const actionCount = MCP_SERVERS.filter((s) => s.hasActionV1).length;
-  assert.equal(actionCount, 15);
+  assert.equal(actionCount, 16);
 
   assert.equal(WEB_WORKBENCHES.length, 11);
   const urls = WEB_WORKBENCHES.map((w) => w.liveUrl);

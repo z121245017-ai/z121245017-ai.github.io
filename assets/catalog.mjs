@@ -1,10 +1,33 @@
 /**
  * NovaCraft Studio (@z121245017-ai) — Verified Public Catalog
- * 20 Containerized MCP Servers & 15 GitHub Actions (@v1)
+ * 21 Containerized MCP Servers & 16 GitHub Actions (@v1)
  * + 11 Interactive Web Workbenches, Alipay Pro Light App & x402 Gateway.
  */
 
 export const MCP_SERVERS = [
+  {
+    slug: 'qrvault-mcp',
+    name: 'QrVault Permanent QR MCP',
+    category: 'security',
+    hasActionV1: true,
+    tags: ['ISO/IEC 18004', 'Anti-Ransom QR', 'GitHub Action @v1', '300-DPI Vector'],
+    summaryEn: 'Compiles permanent zero-redirect ISO/IEC 18004 QR codes (EC Levels L/M/Q/H, center-logo budget, 300-DPI PNG & A4 SVG sheets) and blocks 60+ expiring dynamic-QR trap domains.',
+    summaryZh: '编译零跳转永不过期的 ISO/IEC 18004 静态二维码（L/M/Q/H 四级纠错、Logo 容错测算与 A4 标贴），拦截 60+ 动态短链劫持域名。',
+    mcpJson: `{
+  "mcpServers": {
+    "qrvault": {
+      "command": "npx",
+      "args": ["-y", "github:z121245017-ai/qrvault-mcp"]
+    }
+  }
+}`,
+    secondaryLabelEn: 'Copy Action @v1 YAML',
+    secondaryLabelZh: '复制 Action @v1 配置',
+    secondarySnippet: `- uses: actions/checkout@v4
+- uses: z121245017-ai/qrvault-mcp@v1
+  with:
+    paths: docs/ marketing/`
+  },
   {
     slug: 'lockshield-mcp',
     name: 'LockShield SBOM & License MCP',
