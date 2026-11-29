@@ -144,6 +144,18 @@ a:hover {
   color: var(--ink-primary);
 }
 
+.nav-link-highlight {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  font-weight: 700;
+}
+
+.nav-link-highlight:hover {
+  background: var(--accent);
+  color: #ffffff;
+}
+
 .lang-switch {
   display: inline-flex;
   border: 1px solid var(--border-strong);
@@ -205,6 +217,24 @@ a:hover {
   color: var(--ink-secondary);
   font-size: 15.5px;
   max-width: 860px;
+}
+
+.hero-cta-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+.hero-cta-primary {
+  font-size: 14px;
+  padding: 10px 16px;
+}
+
+.hero-cta-secondary {
+  font-size: 13.5px;
+  padding: 9px 14px;
 }
 
 .stat-strip {

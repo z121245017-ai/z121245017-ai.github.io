@@ -3,6 +3,7 @@ import { MCP_SERVERS, WEB_WORKBENCHES } from './catalog.mjs';
 
 const I18N = {
   en: {
+    navSandbox: 'Interactive Sandbox (6 Tools)',
     navScanner: 'Supply-Chain Scanner',
     navMcp: '21 MCP & Actions',
     navDesks: 'Live Workbenches',
@@ -10,6 +11,8 @@ const I18N = {
     eyebrow: 'NovaCraft Engineering Studio · Offline-First DevSecOps & Protocol Tooling',
     heroTitle: 'Deterministic CLI/MCP Security Gates, Financial Calculators & Protocol Workbenches.',
     heroLead: 'Zero-dependency Node.js MCP servers, @v1 GitHub Actions, browser-resident binary & actuarial studios, and HTTP 402 (x402) USDC micropayment endpoints.',
+    heroSandboxCta: 'Launch Interactive Sandbox (6 Live Tools)',
+    heroCatalogCta: 'Browse 21 MCP & @v1 Actions ↓',
     statMcpVal: '21',
     statMcpLbl: 'Containerized MCP Servers',
     statActionsVal: '16',
@@ -54,6 +57,7 @@ const I18N = {
     footerNote: 'NovaCraft Studio (@z121245017-ai) · MIT Open Source · Built with strict offline-first engineering.'
   },
   zh: {
+    navSandbox: '六合一试用沙盒',
     navScanner: '供应链快扫',
     navMcp: '21 款 MCP 与 Action',
     navDesks: '在线工作台',
@@ -61,6 +65,8 @@ const I18N = {
     eyebrow: 'NovaCraft 独立研发工作室 · 离线优先 DevSecOps 与协议工程',
     heroTitle: '确定性 CLI/MCP 安全门禁、金融精算工具与链上协议工作台',
     heroLead: '专注零外部依赖 Node.js MCP 服务、GitHub Actions (@v1) PR 门禁、纯前端二进制与现金流精算台，以及 HTTP 402 (x402) 按次微支付接口。',
+    heroSandboxCta: '打开六合一在线免费试用沙盒 (6 款真核工具)',
+    heroCatalogCta: '浏览 21 款 MCP 与 Action 目录 ↓',
     statMcpVal: '21',
     statMcpLbl: '容器化 MCP 服务',
     statActionsVal: '16',

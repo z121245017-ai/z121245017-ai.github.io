@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; connect-src 'none'">
+  <title>NovaCraft Interactive Sandbox — Try 6 Offline DevSecOps &amp; Data Engines Live</title>
+  <meta name="description" content="Try 6 browser-resident NovaCraft engines live with zero uploads (connect-src 'none'): LockShield, JsonSafe, ZeroLock, SeedMask, QrVault, and PdfVault/PixelVault binary forensics, plus open-source MCP/CLI installs and self-serve Pro checkout.">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="masthead">
+      <div class="brand">
+        <a href="../" class="brand-home-link" aria-label="Back to NovaCraft Studio Portal">
+          <span class="brand-mark" aria-hidden="true">NC</span>
+          <span class="brand-title-wrap">
+            <span class="brand-title">NovaCraft Studio</span>
+            <span class="brand-sub">/try · Interactive Workbench</span>
+          </span>
+        </a>
+      </div>
+
+      <nav class="masthead-actions" aria-label="Sandbox Navigation">
+        <a class="nav-link" href="../" data-i18n="navPortal">← All 21 MCP Catalog</a>
+        <a class="nav-link" href="https://github.com/z121245017-ai" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <button type="button" class="btn btn-accent-outline" id="openDrawerTopBtn" data-i18n="topProBtn">Get Pro Offline Suite ($6.90–$29)</button>
+        <div class="lang-switch" role="group" aria-label="Language Switcher">
+          <button type="button" class="lang-btn active" data-lang-btn="en">EN</button>
+          <button type="button" class="lang-btn" data-lang-btn="zh">中文</button>
+        </div>
+      </nav>
+    </header>
+
+    <section class="hero-compact">
+      <div class="hero-badges">
+        <span class="pill pill-pass" data-i18n="cspBadge">CSP connect-src 'none' · 0 Bytes Uploaded</span>
+        <span class="pill pill-neutral" data-i18n="glamaBadge">Backed by 21 Open-Source MCP Servers &amp; 16 @v1 GitHub Actions</span>
+      </div>
+      <h1 data-i18n="heroHeading">Interactive Try-Before-You-Buy Engineering Sandbox</h1>
+      <p class="hero-desc" data-i18n="heroDesc">Test 6 deterministic DevSecOps, database safety, and binary forensic engines directly in browser memory. Load real-world defect samples in one click, install the free MIT CLI/MCP, or unlock the offline batch Pro suite.</p>
+    </section>
+
+    <!-- 6-Tool Selector Grid -->
+    <nav class="tool-rail" id="toolRail" aria-label="6 Interactive Engines"></nav>
+
+    <!-- Active Workbench Stage -->
+    <main class="workbench-card" id="workbenchStage" aria-live="polite">
+      <div class="wb-header">
+        <div class="wb-title-block">
+          <div class="wb-kicker" id="wbKicker"></div>
+          <h2 id="wbTitle"></h2>
+          <p class="wb-desc" id="wbDesc"></p>
+        </div>
+        <div class="wb-samples" id="wbSampleBar"></div>
+      </div>
+
+      <!-- Text Input Mode (Tools 1..5) -->
+      <div class="wb-grid" id="textWorkbenchGrid">
+        <div class="wb-pane wb-input-pane">
+          <div class="pane-bar">
+            <label for="sandboxTextInput" class="pane-label" id="inputPaneLabel">Input Snippet</label>
+            <div class="pane-bar-actions">
+              <button type="button" class="mini-btn" id="clearInputBtn" data-i18n="clearBtn">Clear</button>
+            </div>
+          </div>
+
+          <!-- Optional SeedMask Salt Row -->
+          <div class="salt-bar hidden" id="seedmaskSaltBar">
+            <label for="seedmaskSaltInput" class="salt-label" data-i18n="saltLabel">HMAC Session Salt:</label>
+            <input type="text" id="seedmaskSaltInput" class="salt-input" value="novacraft-try-session-2026" spellcheck="false">
+            <button type="button" class="mini-btn" id="rotateSaltBtn" data-i18n="rotateSaltBtn">Rotate Salt</button>
+          </div>
+
+          <textarea id="sandboxTextInput" class="code-textarea" spellcheck="false"></textarea>
+
+          <div class="pane-footer">
+            <span class="local-guarantee" data-i18n="localGuarantee">Runs 100% locally in this browser tab · Network blocked by CSP</span>
+            <button type="button" class="btn btn-primary" id="runEngineBtn" data-i18n="runBtn">Run Engine</button>
+          </div>
+        </div>
+
+        <div class="wb-pane wb-output-pane">
+          <div class="pane-bar">
+            <span class="pane-label" data-i18n="outputPaneLabel">Deterministic Audit &amp; Output</span>
+            <button type="button" class="mini-btn hidden" id="copyPrimaryOutputBtn" data-i18n="copyOutputBtn">Copy Output</button>
+          </div>
+          <div id="textResultContainer" class="result-body"></div>
+        </div>
+      </div>
+
+      <!-- Binary ArrayBuffer Dropzone Mode (Tool 6: PdfVault + PixelVault) -->
+      <div class="wb-grid hidden" id="binaryWorkbenchGrid">
+        <div class="wb-pane wb-input-pane">
+          <div class="pane-bar">
+            <span class="pane-label" data-i18n="binaryInputLabel">Local Image / PDF Binary Input (ArrayBuffer)</span>
+          </div>
+
+          <label for="binaryFileInput" class="dropzone" id="binaryDropzone">
+            <input type="file" id="binaryFileInput" class="sr-only" accept=".png,.jpg,.jpeg,.webp,.pdf,image/png,image/jpeg,image/webp,application/pdf">
+            <span class="dropzone-icon" aria-hidden="true">[ BIN ]</span>
+            <span class="dropzone-title" data-i18n="dropTitle">Drop a local PNG, JPEG, WebP, or PDF here — or click to browse</span>
+            <span class="dropzone-sub" data-i18n="dropSub">Inspected strictly in browser RAM via File.arrayBuffer(). Zero bytes leave your device.</span>
+          </label>
+
+          <div class="binary-sample-box">
+            <div class="binary-sample-title" data-i18n="syntheticTitle">No risky file handy? Generate an in-memory forensic test binary:</div>
+            <div class="binary-sample-btns">
+              <button type="button" class="btn btn-mono" id="sampleJpegBtn" data-i18n="sampleJpegLbl">Sample JPEG (EXIF GPS + Post-FFD9 Tail)</button>
+              <button type="button" class="btn btn-mono" id="samplePngBtn" data-i18n="samplePngLbl">Sample PNG (ComfyUI + Post-IEND Tail)</button>
+              <button type="button" class="btn btn-mono" id="samplePdfBtn" data-i18n="samplePdfLbl">Sample PDF (2× %%EOF Ghost + Fake Redact)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="wb-pane wb-output-pane">
+          <div class="pane-bar">
+            <span class="pane-label" data-i18n="binaryOutputLabel">Binary Container &amp; Header Findings</span>
+          </div>
+          <div id="binaryResultContainer" class="result-body"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Commercial & Open-Source Conversion Split Below Active Tool -->
+    <section class="conversion-grid" aria-label="Open-Source CLI and Pro Commercial Suite">
+      <!-- Left: Free Open-Source MCP / CLI / Action -->
+      <div class="conv-card conv-oss">
+        <div class="conv-badge conv-badge-free" data-i18n="ossBadge">Free &amp; Open Source · MIT License</div>
+        <h3 id="ossCardTitle">Install MCP Server, CLI, or @v1 GitHub Action</h3>
+        <p class="conv-sub" data-i18n="ossDesc">Run single-file checks in Claude Desktop, Cursor, local terminals, or pull-request CI pipelines at $0 cost.</p>
+
+        <div class="cmd-tabs" role="tablist">
+          <button type="button" class="cmd-tab active" data-cmd-tab="npx">npx CLI / MCP</button>
+          <button type="button" class="cmd-tab" data-cmd-tab="docker">Docker</button>
+          <button type="button" class="cmd-tab" data-cmd-tab="action">GitHub Action @v1</button>
+        </div>
+
+        <div class="cmd-box-wrap">
+          <pre class="cmd-pre" id="ossCmdDisplay"></pre>
+          <button type="button" class="copy-cmd-btn" id="copyOssCmdBtn" data-i18n="copyCmd">Copy</button>
+        </div>
+
+        <div class="oss-links" id="ossLinksRow"></div>
+      </div>
+
+      <!-- Right: Pro Offline Commercial Suite & x402 Pay-Per-Call -->
+      <div class="conv-card conv-pro">
+        <div class="conv-pro-top">
+          <div>
+            <div class="conv-badge conv-badge-pro" data-i18n="proBadge">Pro Commercial Edition · Self-Serve</div>
+            <h3 id="proCardTitle">Unlock Unlimited Offline Pro Workbench</h3>
+          </div>
+          <div class="price-tag-group">
+            <span class="price-single" id="proSinglePrice">$9.90</span>
+            <span class="price-bundle-hint" data-i18n="bundleHint">or $29.00 All-8 Suite</span>
+          </div>
+        </div>
+
+        <p class="conv-sub" id="proIncludesText"></p>
+
+        <ul class="pro-feature-list">
+          <li data-i18n="proFeat1">Unlimited multi-file &amp; multi-thousand-row batch processing with .zip archive export</li>
+          <li data-i18n="proFeat2">Signed SHA-256 audit receipts, CycloneDX 1.5 SBOMs, and compliance reports</li>
+          <li data-i18n="proFeat3">Single-file portable HTML studio for air-gapped internal team workstations</li>
+        </ul>
+
+        <div class="pro-cta-row">
+          <button type="button" class="btn btn-primary btn-wide" id="openDrawerMainBtn" data-i18n="openCheckoutBtn">Open Self-Serve Checkout (Base USDC / BSC USDT)</button>
+          <button type="button" class="btn btn-mono" id="openBundleCheckoutBtn" data-i18n="bundleCheckoutBtn">8-in-1 Bundle · $29.00</button>
+        </div>
+
+        <div class="x402-strip">
+          <div class="x402-head">
+            <span class="x402-tag">HTTP 402 · x402 v2</span>
+            <span class="x402-title" data-i18n="x402Title">Need pay-per-call Agent API instead of a license?</span>
+          </div>
+          <p class="x402-desc" data-i18n="x402Desc">Call our live Cloud Run gateway via Base or Celo USDC micropayments ($0.02–$0.05/call, no API keys or subscriptions).</p>
+          <div class="x402-links">
+            <a href="https://github.com/z121245017-ai/novacraft-x402-api" target="_blank" rel="noopener noreferrer" data-i18n="x402RepoLink">novacraft-x402-api Repo ↗</a>
+            <a href="https://novacraft-x402-api-981337528602.us-central1.run.app/.well-known/x402.json" target="_blank" rel="noopener noreferrer" data-i18n="x402SpecLink">/.well-known/x402.json ↗</a>
+            <button type="button" class="mini-btn" id="copyX402CurlBtn" data-i18n="copyX402Btn">Copy x402 curl</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div data-i18n="footerNote">NovaCraft Studio (@z121245017-ai) · Deterministic Offline-First Engineering · Zero Analytics, Zero External Requests.</div>
+      <div class="footer-links">
+        <a href="../" data-i18n="footerHome">Developer Portal</a>
+        <a href="https://github.com/z121245017-ai/z121245017-ai.github.io" target="_blank" rel="noopener noreferrer">Portal Source</a>
+        <a href="https://glama.ai/mcp/servers?query=z121245017-ai" target="_blank" rel="noopener noreferrer">Glama MCP Directory</a>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Self-Serve Pro Checkout Drawer -->
+  <div class="drawer-backdrop hidden" id="checkoutBackdrop" aria-hidden="true"></div>
+  <aside class="checkout-drawer hidden" id="checkoutDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerHeading">
+    <div class="drawer-header">
+      <div>
+        <div class="drawer-kicker" data-i18n="drawerKicker">Self-Serve On-Chain Fulfillment</div>
+        <h2 id="drawerHeading" data-i18n="drawerTitle">Get NovaCraft Pro Offline Suite</h2>
+      </div>
+      <button type="button" class="drawer-close" id="closeDrawerBtn" aria-label="Close Checkout Drawer">✕</button>
+    </div>
+
+    <div class="drawer-body">
+      <div class="drawer-step">
+        <label for="drawerSkuSelect" class="step-label" data-i18n="step1Label">1. Choose Single Studio or All-in-One 8-Tool Bundle</label>
+        <select id="drawerSkuSelect" class="drawer-select"></select>
+        <div class="sku-summary" id="drawerSkuSummary"></div>
+      </div>
+
+      <div class="drawer-step">
+        <div class="step-label" data-i18n="step2Label">2. Transfer Exact Amount via Base USDC or BSC USDT</div>
+        <div class="wallet-box">
+          <div class="wallet-qr" id="walletQrBox" aria-label="Static QR code for settlement address"></div>
+          <div class="wallet-details">
+            <div class="amount-due-row">
+              <span data-i18n="amountDueLbl">Amount to send:</span>
+              <strong class="amount-due-val" id="drawerAmountDue">$29.00</strong>
+              <span class="amount-token">USDC / USDT</span>
+            </div>
+            <div class="wallet-net-note" data-i18n="walletNetNote">Accepted networks: Base Mainnet (USDC, Chain ID 8453) or BNB Smart Chain (USDT BEP-20, Chain ID 56).</div>
+            <div class="wallet-addr-row">
+              <code class="wallet-addr" id="walletAddrText">0x445F7447532d3e9300194E289C7C023A5f3CFc9E</code>
+              <button type="button" class="mini-btn" id="copyWalletBtn" data-i18n="copyWalletBtn">Copy Address</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="drawer-step">
+        <div class="step-label" data-i18n="step3Label">3. Generate &amp; Submit Order Receipt (Verified Every 3 Hours)</div>
+        <div class="receipt-form-grid">
+          <div>
+            <label for="drawerNetworkSelect" class="field-label" data-i18n="netFieldLbl">Network Used</label>
+            <select id="drawerNetworkSelect" class="drawer-select"></select>
+          </div>
+          <div>
+            <label for="drawerContactInput" class="field-label" data-i18n="contactFieldLbl">Your GitHub Handle</label>
+            <input type="text" id="drawerContactInput" class="drawer-input" placeholder="@your-github-id" spellcheck="false">
+          </div>
+        </div>
+        <div class="field-full">
+          <label for="drawerTxInput" class="field-label" data-i18n="txFieldLbl">On-Chain Transaction Hash (TxHash)</label>
+          <input type="text" id="drawerTxInput" class="drawer-input mono-input" placeholder="0x..." spellcheck="false">
+        </div>
+
+        <div class="receipt-preview-wrap">
+          <div class="pane-bar">
+            <span class="pane-label" data-i18n="receiptPreviewLbl">Order Receipt Template (Local Markdown)</span>
+            <button type="button" class="mini-btn" id="copyReceiptBtn" data-i18n="copyReceiptBtn">Copy Receipt</button>
+          </div>
+          <pre class="receipt-pre" id="receiptPreviewPre"></pre>
+        </div>
+
+        <div class="drawer-actions">
+          <a id="submitIssueLink" class="btn btn-primary btn-wide" href="https://github.com/z121245017-ai/z121245017-ai.github.io/issues/new" target="_blank" rel="noopener noreferrer" data-i18n="submitIssueBtn">Open Pre-Filled GitHub Fulfillment Issue ↗</a>
+          <p class="fulfillment-honest-note" data-i18n="fulfillmentNote">Our automated fulfillment check scans new issues every 3 hours, verifies your Base USDC / BSC USDT transfer on-chain, and replies with your offline .zip package + SHA-256 checksum.</p>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>

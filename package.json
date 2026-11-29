@@ -5,7 +5,7 @@
   "type": "module",
   "description": "NovaCraft Studio (@z121245017-ai) developer portal with embedded offline package.json & lockfile license/postinstall scanner, 13 containerized MCP servers, and interactive web workbenches.",
   "scripts": {
-    "test": "node --test tests/scanner.test.mjs"
+    "test": "node --test tests/scanner.test.mjs tests/try_sandbox.test.mjs"
   },
   "license": "MIT",
   "author": "z121245017-ai <z121245017@gmail.com>"
