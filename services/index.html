@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none';">
+  <title>NovaCraft Studio — Productized 48h Engineering, CRM QA &amp; 60fps Technical Video Pilots</title>
+  <meta name="description" content="Fixed-price $29–$79 engineering pilots by NovaCraft Studio (@z121245017-ai): Zero-downtime SQL &amp; lockfile audits, WordPress/Webhook/CRM lead-flow diagnostics, 1080p60 -16 LUFS data videos, and OpenAPI/TLS release gates. $0 upfront, pay after acceptance.">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="masthead">
+      <div class="brand">
+        <a href="../" class="brand-home-link" aria-label="Back to NovaCraft Studio Developer Portal">
+          <span class="brand-mark" aria-hidden="true">NC</span>
+          <span class="brand-title-wrap">
+            <span class="brand-title">NovaCraft Studio</span>
+            <span class="brand-sub">/services · Fixed-Price Pilots</span>
+          </span>
+        </a>
+      </div>
+
+      <nav class="masthead-actions" aria-label="Services Navigation">
+        <a class="nav-link" href="../" data-i18n="navPortal">← 21 MCP Catalog</a>
+        <a class="nav-link nav-link-highlight" href="../try/" data-i18n="navSandbox">Interactive Sandbox (6 Tools)</a>
+        <a class="nav-link" href="#scope-builder" data-i18n="navScopeBuilder">Scope Builder ↓</a>
+        <a class="nav-link" href="https://github.com/z121245017-ai" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <div class="lang-switch" role="group" aria-label="Language Switcher">
+          <button type="button" class="lang-btn active" data-lang-btn="en">EN</button>
+          <button type="button" class="lang-btn" data-lang-btn="zh">中文</button>
+        </div>
+      </nav>
+    </header>
+
+    <section class="hero-pilots">
+      <div class="hero-badges">
+        <span class="pill pill-pass" data-i18n="badgeZeroUpfront">$0 Upfront · Pay Only After Deliverable Acceptance</span>
+        <span class="pill pill-accent" data-i18n="badgeRecheck">1 In-Scope Verification Re-Check Included</span>
+        <span class="pill" data-i18n="badgeCsp">CSP connect-src 'none' · Local Scope Builder</span>
+      </div>
+
+      <h1 data-i18n="heroHeading">Productized 48h–72h Engineering, CRM QA &amp; 60fps Technical Video Pilots</h1>
+      <p class="hero-lead" data-i18n="heroLead">Bounded, fixed-price engagements ($29–$79 USD / USDC) built on the same deterministic engines behind our 21 containerized MCP servers, 16 @v1 GitHub Actions, and verified public engineering samples.</p>
+
+      <div class="terms-strip">
+        <div class="term-card">
+          <div class="term-val" data-i18n="term1Val">$0.00 Upfront</div>
+          <div class="term-lbl" data-i18n="term1Lbl">Review &amp; accept deliverables before settling</div>
+        </div>
+        <div class="term-card">
+          <div class="term-val" data-i18n="term2Val">48h – 72h</div>
+          <div class="term-lbl" data-i18n="term2Lbl">Predictable single-unit turnaround window</div>
+        </div>
+        <div class="term-card">
+          <div class="term-val" data-i18n="term3Val">1 Free Re-Check</div>
+          <div class="term-lbl" data-i18n="term3Lbl">Post-fix re-test or in-script revision included</div>
+        </div>
+        <div class="term-card">
+          <div class="term-val" data-i18n="term4Val">USDC / USDT / Invoice</div>
+          <div class="term-lbl" data-i18n="term4Lbl">Base USDC, BSC USDT, or USD Commercial Invoice</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 Standardized Fixed-Price Pilot Packages -->
+    <section aria-labelledby="pilotsSectionHeading">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker" data-i18n="pilotsKicker">Fixed-Scope Menu · Transparent Boundaries</div>
+          <h2 id="pilotsSectionHeading" data-i18n="pilotsHeading">Choose a Standardized Pilot Package ($29–$79)</h2>
+          <p class="section-sub" data-i18n="pilotsSub">Every package defines its exact unit scope, concrete artifacts, live public proof samples, and included verification re-run upfront.</p>
+        </div>
+      </div>
+
+      <div class="pilots-grid" id="pilotsGrid"></div>
+    </section>
+
+    <!-- Interactive Pilot Scope Builder -->
+    <section id="scope-builder" class="builder-section" aria-labelledby="builderHeading">
+      <div class="section-head" style="margin-top:0">
+        <div>
+          <div class="section-kicker" data-i18n="builderKicker">Interactive Pilot Scope Builder · 0 Bytes Uploaded</div>
+          <h2 id="builderHeading" data-i18n="builderHeading">Configure Your Scope &amp; Generate a Zero-Friction Pilot Request</h2>
+          <p class="section-sub" data-i18n="builderSub">Runs 100% locally in your browser tab under strict CSP connect-src 'none'. Compute exact deliverables, In-Scope vs Out-of-Scope boundaries, and open a pre-filled request.</p>
+        </div>
+      </div>
+
+      <div class="builder-grid">
+        <!-- Left Column: Configuration Inputs -->
+        <div class="builder-form-pane">
+          <div class="form-group">
+            <label for="pilotSelect" class="field-label" data-i18n="lblPilotSelect">1. Select Fixed-Price Pilot Package</label>
+            <select id="pilotSelect" class="form-select"></select>
+          </div>
+
+          <div class="form-group">
+            <label for="stackSelect" class="field-label" data-i18n="lblStackSelect">2. Repository / Workflow / Source Profile</label>
+            <select id="stackSelect" class="form-select"></select>
+          </div>
+
+          <div class="form-group">
+            <label for="turnaroundSelect" class="field-label" data-i18n="lblTurnaroundSelect">3. Target Turnaround &amp; Milestone Mode</label>
+            <select id="turnaroundSelect" class="form-select"></select>
+            <span class="field-hint" id="turnaroundHint"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="settlementSelect" class="field-label" data-i18n="lblSettlementSelect">4. Post-Acceptance Settlement Preference ($0 Upfront)</label>
+            <select id="settlementSelect" class="form-select"></select>
+          </div>
+
+          <div class="form-group">
+            <label for="targetSummaryInput" class="field-label" data-i18n="lblTargetSummary">5. Public Repo URL, Form Stack, or Brief Summary (Optional)</label>
+            <textarea id="targetSummaryInput" class="form-textarea" spellcheck="false" placeholder="e.g. Public repo URL, migration PR count, Gravity Forms -> Make -> HubSpot setup, or 60s video topic (never paste secrets or API keys)..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="contactInput" class="field-label" data-i18n="lblContact">6. Contact Handle or Work Email for Intake Response</label>
+            <input type="text" id="contactInput" class="form-input" spellcheck="false" placeholder="@your-github or engineering@company.com">
+          </div>
+
+          <label class="checkbox-row" for="redactPublicCheckbox">
+            <input type="checkbox" id="redactPublicCheckbox">
+            <span data-i18n="lblRedactCheckbox">Private repository or internal staging URL: omit my summary text from the public GitHub Issue link and coordinate privately via my contact email/handle.</span>
+          </label>
+
+          <!-- Settlement Reference Box -->
+          <div class="settlement-card" id="settlementReferenceCard">
+            <div class="settlement-head">
+              <span class="settlement-title" data-i18n="settlementBoxTitle">Post-Acceptance Settlement Reference</span>
+              <span class="no-prepay-badge" data-i18n="noPrepayBadge">DO NOT PAY UPFRONT</span>
+            </div>
+            <div class="settlement-wallet-row" id="onchainWalletRow">
+              <div class="wallet-qr-mini" id="settlementQrBox" aria-label="Static QR code for post-acceptance wallet address"></div>
+              <div class="wallet-meta">
+                <p class="wallet-note" id="settlementInstructionText"></p>
+                <div class="wallet-addr-bar">
+                  <code class="wallet-addr-code" id="settlementWalletCode">0x445F7447532d3e9300194E289C7C023A5f3CFc9E</code>
+                  <button type="button" class="btn btn-mono" id="copySettlementAddrBtn" data-i18n="copyAddrBtn">Copy Address</button>
+                </div>
+              </div>
+            </div>
+            <p class="wallet-note hidden" id="invoiceOnlyNote" style="margin:0"></p>
+          </div>
+        </div>
+
+        <!-- Right Column: Live Computed Deliverables, Boundaries & One-Click Intake -->
+        <div class="builder-output-pane" aria-live="polite">
+          <div class="scope-summary-banner">
+            <div class="scope-banner-left">
+              <div class="scope-banner-code" id="outBannerCode"></div>
+              <div class="scope-banner-title" id="outBannerTitle"></div>
+            </div>
+            <div class="scope-banner-right">
+              <div class="scope-banner-price" id="outBannerPrice"></div>
+              <div class="scope-banner-sub" id="outBannerSub"></div>
+            </div>
+          </div>
+
+          <div class="boundary-box">
+            <h4 data-i18n="outDelivHeading">Concrete Deliverables</h4>
+            <ul class="compact-list" id="outDeliverablesList"></ul>
+          </div>
+
+          <div class="boundary-box">
+            <h4 data-i18n="outBoundaryHeading">Explicit Scope Boundary</h4>
+            <div class="boundary-cols">
+              <div class="boundary-col col-in">
+                <h5 data-i18n="inScopeHeading">✓ In-Scope (Included)</h5>
+                <ul class="compact-list" id="outInScopeList"></ul>
+              </div>
+              <div class="boundary-col col-out">
+                <h5 data-i18n="outScopeHeading">✕ Out-of-Scope (Separate Milestone)</h5>
+                <ul class="compact-list" id="outOutOfScopeList"></ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="pilot-recheck-note" id="outRecheckBanner" style="margin-bottom:12px"></div>
+
+          <div class="brief-preview-box">
+            <div class="brief-bar">
+              <span class="brief-bar-lbl" data-i18n="briefPreviewLbl">Structured Pilot Scope Brief (Markdown)</span>
+              <button type="button" class="btn btn-mono" id="copyBriefMiniBtn" data-i18n="copyBriefBtn">Copy Structured Brief</button>
+            </div>
+            <pre class="brief-pre" id="outBriefPre"></pre>
+          </div>
+
+          <div class="submit-actions-grid">
+            <a id="openIntakeIssueBtn" class="btn btn-primary btn-wide" href="https://github.com/z121245017-ai/z121245017-ai.github.io/issues/new" target="_blank" rel="noopener noreferrer" data-i18n="openIssueBtn">Open Pre-Filled GitHub Pilot Issue ↗</a>
+            <button type="button" class="btn btn-wide" id="copyBriefMainBtn" data-i18n="copyBriefMainBtn">Copy Brief for Email / DM</button>
+          </div>
+          <p class="intake-patrol-note" data-i18n="intakePatrolNote">Public GitHub Note: If your codebase or CRM is private, post only a public stack summary + contact email. Our automated intake check monitors new issues every 3 hours and responds promptly.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div data-i18n="footerNote">NovaCraft Studio (@z121245017-ai) · Fixed-Price Engineering Pilots · $0 Upfront · Zero External Analytics.</div>
+      <div class="footer-links">
+        <a href="../" data-i18n="footerPortal">21 MCP Developer Portal</a>
+        <a href="../try/" data-i18n="footerSandbox">6-Tool Interactive Sandbox</a>
+        <a href="https://github.com/z121245017-ai/novacraft-samples" target="_blank" rel="noopener noreferrer" data-i18n="footerSamples">Public Engineering Samples</a>
+        <a href="https://glama.ai/mcp/servers?query=z121245017-ai" target="_blank" rel="noopener noreferrer">Glama Directory</a>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>
