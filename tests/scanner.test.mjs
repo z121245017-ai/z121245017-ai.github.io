@@ -83,9 +83,16 @@ test('scanManifestText handles empty input, malformed JSON, and lockfile v1 with
   assert.equal(v1Res.counts.warn, 1);
 });
 
-test('catalog exports all 13 Glama-verified MCP servers and required live web workbenches', () => {
-  assert.equal(MCP_SERVERS.length, 13);
+test('catalog exports all 20 containerized MCP servers, 15 @v1 Actions, and 11 live web workbenches', () => {
+  assert.equal(MCP_SERVERS.length, 20);
   const expectedMcpSlugs = [
+    'lockshield-mcp',
+    'seedmask-mcp',
+    'pdfvault-mcp',
+    'pixelvault-mcp',
+    'ledgerbridge-mcp',
+    'jsonsafe-mcp',
+    'forge-blastguard',
     'novacraft-mcp',
     'zerolock-mcp',
     'apishield-mcp',
@@ -105,10 +112,11 @@ test('catalog exports all 13 Glama-verified MCP servers and required live web wo
     assert.ok(actualSlugs.has(slug), `missing MCP server slug: ${slug}`);
   }
   const actionCount = MCP_SERVERS.filter((s) => s.hasActionV1).length;
-  assert.equal(actionCount, 9);
+  assert.equal(actionCount, 15);
 
-  assert.ok(WEB_WORKBENCHES.length >= 9);
+  assert.equal(WEB_WORKBENCHES.length, 11);
   const urls = WEB_WORKBENCHES.map((w) => w.liveUrl);
+  assert.ok(urls.includes('https://z121245017-ai.github.io/forge-blastguard/'));
   assert.ok(urls.includes('https://jqsnsdxyin.app.weavefox.cn'));
   assert.ok(urls.includes('https://novacraft-x402-api-981337528602.us-central1.run.app/.well-known/x402.json'));
   assert.ok(urls.includes('https://z121245017-ai.github.io/cardspecter/'));

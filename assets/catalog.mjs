@@ -1,10 +1,168 @@
 /**
  * NovaCraft Studio (@z121245017-ai) — Verified Public Catalog
- * 13 Glama-verified Containerized MCP Servers & GitHub Actions (@v1)
- * + Interactive Web Workbenches, Alipay Pro Light App & x402 Gateway.
+ * 20 Containerized MCP Servers & 15 GitHub Actions (@v1)
+ * + 11 Interactive Web Workbenches, Alipay Pro Light App & x402 Gateway.
  */
 
 export const MCP_SERVERS = [
+  {
+    slug: 'lockshield-mcp',
+    name: 'LockShield SBOM & License MCP',
+    category: 'security',
+    hasActionV1: true,
+    tags: ['SPDX Copyleft', 'CycloneDX 1.5', 'GitHub Action @v1', '5 Lockfiles'],
+    summaryEn: 'Offline multi-lockfile (npm, pnpm, Cargo, Poetry, uv) SPDX boolean license evaluator (AGPL/SSPL/BUSL), postinstall supply-chain auditor, and CycloneDX 1.5 SBOM exporter.',
+    summaryZh: '离线解析 npm/pnpm/Cargo/Poetry/uv 锁文件，评估 AGPL/SSPL/BUSL 商业传染协议、安装钩子风险并导出 CycloneDX 1.5 SBOM。',
+    mcpJson: `{
+  "mcpServers": {
+    "lockshield": {
+      "command": "npx",
+      "args": ["-y", "github:z121245017-ai/lockshield-mcp"]
+    }
+  }
+}`,
+    secondaryLabelEn: 'Copy Action @v1 YAML',
+    secondaryLabelZh: '复制 Action @v1 配置',
+    secondarySnippet: `- uses: actions/checkout@v4
+- uses: z121245017-ai/lockshield-mcp@v1
+  with:
+    mode: saas`
+  },
+  {
+    slug: 'seedmask-mcp',
+    name: 'SeedMask PII Anonymizer MCP',
+    category: 'security',
+    hasActionV1: true,
+    tags: ['pg_dump / SQL', 'FK Integrity', 'GitHub Action @v1', 'Luhn & Mod11-2'],
+    summaryEn: 'Deterministic HMAC-SHA256 format-preserving SQL dump (PostgreSQL COPY, MySQL INSERT), CSV, and JSONL PII anonymizer preserving cross-table foreign keys and Luhn/Mod11-2 checksums.',
+    summaryZh: '基于会话盐 HMAC-SHA256 的数据库导表 (PG COPY / MySQL INSERT)、CSV 与 JSONL 保外键与校验位确定性脱敏引擎。',
+    mcpJson: `{
+  "mcpServers": {
+    "seedmask": {
+      "command": "npx",
+      "args": ["-y", "github:z121245017-ai/seedmask-mcp"]
+    }
+  }
+}`,
+    secondaryLabelEn: 'Copy Action @v1 YAML',
+    secondaryLabelZh: '复制 Action @v1 配置',
+    secondarySnippet: `- uses: actions/checkout@v4
+- uses: z121245017-ai/seedmask-mcp@v1
+  with:
+    paths: fixtures/seeds`
+  },
+  {
+    slug: 'pdfvault-mcp',
+    name: 'PdfVault Forensic Scrubber MCP',
+    category: 'security',
+    hasActionV1: true,
+    tags: ['Fake Redaction', 'PDF-1.7 Burn', 'GitHub Action @v1', 'XMP & Ghost EOF'],
+    summaryEn: 'Detects fake black-box PDF redactions (surviving BT...ET text under rectangles), multi-EOF ghost revisions, and UTF-16BE /Info + XMP leaks, and compiles zero-text-stream PDF-1.7.',
+    summaryZh: '检测 PDF 黑框假打码底层残留文本、多 %%EOF 增量幽灵修订与 XMP 元数据泄露，并支持重构零文本流净版 PDF-1.7。',
+    mcpJson: `{
+  "mcpServers": {
+    "pdfvault": {
+      "command": "npx",
+      "args": ["-y", "github:z121245017-ai/pdfvault-mcp"]
+    }
+  }
+}`,
+    secondaryLabelEn: 'Copy Action @v1 YAML',
+    secondaryLabelZh: '复制 Action @v1 配置',
+    secondarySnippet: `- uses: actions/checkout@v4
+- uses: z121245017-ai/pdfvault-mcp@v1
+  with:
+    paths: docs/public`
+  },
+  {
+    slug: 'pixelvault-mcp',
+    name: 'PixelVault Image Scrubber MCP',
+    category: 'security',
+    hasActionV1: true,
+    tags: ['aCropalypse', 'EXIF GPS', 'GitHub Action @v1', 'ComfyUI Chunks'],
+    summaryEn: 'Binary PNG, JPEG, and WebP forensic scanner and zero-generation-loss metadata stripper for EXIF GPS coordinates, uncropped IFD1 thumbnails, ComfyUI chunks, and trailing post-EOF bytes.',
+    summaryZh: '对 PNG/JPEG/WebP 执行零画质损耗二进制块剥离，清除 EXIF GPS 坐标、未裁剪缩略图、ComfyUI 节点块与尾部残留字节。',
+    mcpJson: `{
+  "mcpServers": {
+    "pixelvault": {
+      "command": "npx",
+      "args": ["-y", "github:z121245017-ai/pixelvault-mcp"]
+    }
+  }
+}`,
+    secondaryLabelEn: 'Copy Action @v1 YAML',
+    secondaryLabelZh: '复制 Action @v1 配置',
+    secondarySnippet: `- uses: actions/checkout@v4
+- uses: z121245017-ai/pixelvault-mcp@v1
+  with:
+    paths: docs/ public/`
+  },
+  {
+    slug: 'ledgerbridge-mcp',
+    name: 'LedgerBridge Reconciler MCP',
+    category: 'agent-ops',
+    hasActionV1: true,
+    tags: ['OFX 2.2', 'Beancount', 'GitHub Action @v1', 'BigInt Minor-Unit'],
+    summaryEn: 'Exact BigInt minor-unit bank, Alipay GB18030, and WeChat Pay statement reconciler with cross-account transfer deduplication, refund netting, and OFX 2.2 / Beancount / YNAB export.',
+    summaryZh: '基于整数分位零误差核算的银行、支付宝 GB18030 与微信账单对账引擎，支持跨户内转抵消与 OFX 2.2 / Beancount 导出。',
+    mcpJson: `{
+  "mcpServers": {
+    "ledgerbridge": {
+      "command": "npx",
+      "args": ["-y", "github:z121245017-ai/ledgerbridge-mcp"]
+    }
+  }
+}`,
+    secondaryLabelEn: 'Copy Action @v1 YAML',
+    secondaryLabelZh: '复制 Action @v1 配置',
+    secondarySnippet: `- uses: actions/checkout@v4
+- uses: z121245017-ai/ledgerbridge-mcp@v1
+  with:
+    paths: ledger/`
+  },
+  {
+    slug: 'jsonsafe-mcp',
+    name: 'JsonSafe Lossless BigInt MCP',
+    category: 'agent-ops',
+    hasActionV1: true,
+    tags: ['int64 Snowflake', 'RFC 6902 Diff', 'GitHub Action @v1', '5-Target Schema'],
+    summaryEn: 'Parses JSON and .jsonl streams without IEEE-754 float64 rounding (> 2^53 - 1), decodes 64-bit Snowflake timestamps, un-escapes nested logs, and infers TS, Zod, Go, SQL & JSON Schema.',
+    summaryZh: '无损解析超 2^53-1 大整数与雪花 ID 的 JSON/JSONL 流，支持嵌套日志展开、RFC 6902 补丁比对与五语言 Schema 推导。',
+    mcpJson: `{
+  "mcpServers": {
+    "jsonsafe": {
+      "command": "npx",
+      "args": ["-y", "github:z121245017-ai/jsonsafe-mcp"]
+    }
+  }
+}`,
+    secondaryLabelEn: 'Copy Action @v1 YAML',
+    secondaryLabelZh: '复制 Action @v1 配置',
+    secondarySnippet: `- uses: actions/checkout@v4
+- uses: z121245017-ai/jsonsafe-mcp@v1
+  with:
+    paths: fixtures/`
+  },
+  {
+    slug: 'forge-blastguard',
+    name: 'BlastGuard Change-Risk MCP',
+    category: 'agent-ops',
+    hasActionV1: false,
+    tags: ['Tarjan SCC', 'Teamwork Graph', 'ADR Drift', 'Reviewer Set-Cover'],
+    summaryEn: 'Atlassian Teamwork Graph blast-radius analyzer with Tarjan strongly-connected cycle isolation, Confluence ADR drift verification, HHI bus-factor, and greedy reviewer set-cover.',
+    summaryZh: '基于调用拓扑的变更爆炸半径评估服务，内置 Tarjan 强连通环路检测、架构决策漂移核验与审阅人贪心集合覆盖优选。',
+    mcpJson: `{
+  "mcpServers": {
+    "blastguard": {
+      "command": "npx",
+      "args": ["-y", "-p", "github:z121245017-ai/forge-blastguard", "blastguard-mcp"]
+    }
+  }
+}`,
+    secondaryLabelEn: 'Copy CLI Gate Check',
+    secondaryLabelZh: '复制 CLI 门禁命令',
+    secondarySnippet: `npx -y -p github:z121245017-ai/forge-blastguard blastguard-cli evaluate PAY-1420`
+  },
   {
     slug: 'zerolock-mcp',
     name: 'ZeroLock MCP',
@@ -306,6 +464,21 @@ export const MCP_SERVERS = [
 ];
 
 export const WEB_WORKBENCHES = [
+  {
+    id: 'forge-blastguard-studio',
+    kind: 'systems',
+    badgeEn: 'GitHub Pages · Change-Risk & Teamwork Graph',
+    badgeZh: '在线工作台 · 变更爆炸半径与环路拓扑',
+    titleEn: 'BlastGuard — Teamwork Graph Blast-Radius, Tarjan SCC & ADR Conformance Studio',
+    titleZh: 'BlastGuard — 依赖拓扑爆炸半径、Tarjan 环路与架构合规演练台',
+    descEn: 'Interactive service dependency topology with Tarjan circular-dependency isolation, 5-switch release remediation simulator, HHI bus-factor alerts, and live MCP JSON-RPC 2.0 inspector.',
+    descZh: '可视化微服务调用链衰减爆炸半径与 Tarjan 循环依赖环，支持五项发布门禁实时推演、HHI 巴士因子预警与 MCP 调试。',
+    liveUrl: 'https://z121245017-ai.github.io/forge-blastguard/',
+    liveLabelEn: 'Open BlastGuard Studio',
+    liveLabelZh: '打开变更风控台',
+    repoUrl: 'https://github.com/z121245017-ai/forge-blastguard',
+    curlSnippet: null
+  },
   {
     id: 'novacraft-x402-gateway',
     kind: 'x402-api',
