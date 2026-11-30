@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none';">
+  <title>Workflow Sync Acceptance Pilot ($59) — NovaCraft Studio</title>
+  <meta name="description" content="Fixed-price $59 acceptance check for one order, webhook, or form-to-table automation (Make, n8n, Zapier, Airtable, Google Sheets, CRM, QuickBooks). Four concrete gates, event-ID report, and one re-check after fixes.">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <style>
+    :root {
+      --bg: #0b1019;
+      --surface: #121926;
+      --surface-2: #0f1520;
+      --border: #233149;
+      --text: #e7eef8;
+      --muted: #96a7c2;
+      --accent: #38bdf8;
+      --pass-bg: rgba(52, 211, 153, 0.14);
+      --pass-fg: #34d399;
+      --fail-bg: rgba(248, 113, 113, 0.14);
+      --fail-fg: #f87171;
+      --block-bg: rgba(251, 191, 36, 0.14);
+      --block-fg: #fbbf24;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.6;
+    }
+    .wrap { max-width: 920px; margin: 0 auto; padding: 32px 20px 64px; }
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 28px;
+    }
+    .brand { font-weight: 700; color: var(--text); text-decoration: none; font-size: 15px; }
+    .nav { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13.5px; }
+    .nav a { color: var(--muted); text-decoration: none; }
+    .nav a:hover { color: var(--accent); }
+    .kicker {
+      display: inline-block; padding: 4px 10px; border-radius: 999px;
+      background: var(--pass-bg); color: var(--pass-fg); font-size: 12px; font-weight: 600;
+    }
+    h1 { margin: 12px 0 10px; font-size: 30px; line-height: 1.25; letter-spacing: -0.02em; }
+    h2 { margin: 32px 0 12px; font-size: 20px; letter-spacing: -0.01em; }
+    h3 { margin: 0 0 8px; font-size: 15.5px; }
+    p { margin: 0 0 14px; color: var(--muted); }
+    p strong, li strong { color: var(--text); }
+    .cards { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin: 20px 0 26px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+    }
+    .metric { font-size: 22px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+    .small { font-size: 13px; color: var(--muted); }
+    .compare { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); margin: 14px 0 22px; }
+    .tag {
+      display: inline-block; padding: 2px 8px; border-radius: 6px;
+      font-size: 12px; font-weight: 700; letter-spacing: 0.02em;
+    }
+    .tag-pass { background: var(--pass-bg); color: var(--pass-fg); }
+    .tag-fail { background: var(--fail-bg); color: var(--fail-fg); }
+    .tag-block { background: var(--block-bg); color: var(--block-fg); }
+    table {
+      width: 100%; border-collapse: collapse; margin: 14px 0 20px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+      font-size: 14px;
+    }
+    th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: var(--surface-2); color: var(--text); font-weight: 600; font-size: 13px; }
+    tr:last-child td { border-bottom: 0; }
+    code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, monospace; font-size: 12.5px; }
+    pre {
+      background: #070b12; border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px; overflow-x: auto; color: #c7d6eb; margin: 12px 0 18px;
+    }
+    .notice {
+      background: var(--surface); border-left: 3px solid var(--accent);
+      padding: 14px 16px; border-radius: 8px; margin: 18px 0; font-size: 13.5px; color: var(--muted);
+    }
+    .cta-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 20px; margin-top: 28px;
+    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
+    .btn {
+      display: inline-flex; align-items: center; min-height: 40px; padding: 8px 16px;
+      border-radius: 8px; font-weight: 600; font-size: 14px; text-decoration: none;
+    }
+    .btn-primary { background: var(--accent); color: #08101a; }
+    .btn-secondary { border: 1px solid var(--border); color: var(--text); background: var(--surface-2); }
+    ul { padding-left: 20px; color: var(--muted); margin: 8px 0 16px; }
+    li { margin-bottom: 6px; }
+    a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="../">NovaCraft Studio</a>
+      <nav class="nav" aria-label="Primary">
+        <a href="./">All Pilots</a>
+        <a href="../try/">Free Browser Sandbox</a>
+        <a href="https://github.com/z121245017-ai" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </header>
+
+    <span class="kicker">Fixed-Price Pilot · $59 Post-Acceptance · Includes 1 Re-Check</span>
+    <h1>Transaction-to-Table Workflow Acceptance Check</h1>
+    <p>
+      For teams whose <strong>Make, n8n, Zapier, or custom webhook flow</strong> looks green in the execution log
+      but still drops orders, duplicates rows, or drifts out of sync with Airtable, Google Sheets, a CRM, or QuickBooks.
+      You supply an authorized staging sandbox or redacted exports; I run four concrete checks and deliver a one-page
+      <strong>PASS / FAIL / BLOCKED</strong> report with event IDs plus one post-fix re-check.
+    </p>
+
+    <div class="cards">
+      <div class="card">
+        <div class="metric">$59 Fixed</div>
+        <div class="small">Pilot price for 1 workflow. $0 upfront — settle via PayPal or Base USDC after deliverable review.</div>
+      </div>
+      <div class="card">
+        <div class="metric">4 Gates</div>
+        <div class="small">Normal write, same-ID replay, out-of-order refund/update, and missed-event backfill.</div>
+      </div>
+      <div class="card">
+        <div class="metric">Event-ID Proof</div>
+        <div class="small">Every check cites concrete event IDs. Any check missing test evidence is marked <code>BLOCKED</code>, never guessed.</div>
+      </div>
+      <div class="card">
+        <div class="metric">1 Free Re-Check</div>
+        <div class="small">After your team (or a separately scoped fix) patches the flow, I re-run the same four gates once.</div>
+      </div>
+    </div>
+
+    <h2>Why Basic "Happy-Path" Tests Miss Real Sync Bugs (Before vs. After)</h2>
+    <p>
+      The example below uses synthetic order data (<code>EVENT-101</code>, <code>REFUND-101</code>, <code>EVENT-102</code>)
+      replayed in an isolated local reference ledger. Production credentials and live buyer tables are never touched during local demo checks.
+    </p>
+
+    <div class="compare">
+      <div class="card">
+        <span class="tag tag-fail">BEFORE FIX · HIDDEN DRIFT</span>
+        <h3 style="margin-top:10px;">5 happy-path unit tests passed — refund order broke silently</h3>
+        <p class="small">
+          When a refund webhook (<code>REFUND-101</code>) arrived <em>before</em> the delayed sale event (<code>EVENT-101</code>),
+          the Refunds table logged the refund, but the subsequent sale upsert initialized <code>has_refund = false</code>.
+          Both tables looked populated; accounting totals were wrong.
+        </p>
+      </div>
+      <div class="card">
+        <span class="tag tag-pass">AFTER FIX · 4/4 VERIFIED</span>
+        <h3 style="margin-top:10px;">Out-of-order refund links cleanly, preserves gross sale, deduplicates retries</h3>
+        <p class="small">
+          Upserting a delayed sale now checks existing refund rows by <code>sale_id</code>, preserves the original gross amount
+          (<code>19.99 GBP</code>), sets <code>refunded = true</code>, and keeps duplicate refund replays at strictly 1 refund row.
+        </p>
+      </div>
+    </div>
+
+    <h2>Sample One-Page Acceptance Report (Synthetic Replay Output)</h2>
+    <p>
+      Generated directly by running <code>python3 workflow_acceptance.py --demo</code>
+      (scope: synthetic fixtures replayed in an isolated reference ledger; buyer staging verification runs separately on authorized test inputs).
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="width:18%;">Gate</th>
+          <th style="width:12%;">Result</th>
+          <th style="width:22%;">Event IDs</th>
+          <th>Observed Evidence</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>1. Normal write</strong></td>
+          <td><span class="tag tag-pass">PASS</span></td>
+          <td><code>EVENT-101</code></td>
+          <td>Read back 1 sale row. Order ID, amount (<code>19.99</code>), settlement currency (<code>GBP</code>), and non-refunded state match.</td>
+        </tr>
+        <tr>
+          <td><strong>2. Same-ID replay</strong></td>
+          <td><span class="tag tag-pass">PASS</span></td>
+          <td><code>EVENT-101</code></td>
+          <td>Replayed the same sale event twice; read back strictly 1 sale row with unchanged amount and zero duplicates.</td>
+        </tr>
+        <tr>
+          <td><strong>3. Out-of-order refund</strong></td>
+          <td><span class="tag tag-pass">PASS</span></td>
+          <td><code>REFUND-101</code>, <code>EVENT-101</code></td>
+          <td>Sent refund first, then sale, then replayed refund. Read back 1 sale (marked refunded, gross amount preserved) and 1 refund row.</td>
+        </tr>
+        <tr>
+          <td><strong>4. Missed-order backfill</strong></td>
+          <td><span class="tag tag-pass">PASS</span></td>
+          <td><code>EVENT-101</code>, <code>EVENT-102</code></td>
+          <td>Deliberately omitted <code>EVENT-102</code>, ran backfill from source snapshot, then re-ran backfill. Read back 2 unique sales, zero duplicates.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="notice">
+      <strong>Strict non-guessing rule:</strong> If an export does not include separate refund events or at least two distinct order IDs,
+      the affected gate is reported as <span class="tag tag-block">BLOCKED</span> with the exact missing evidence rather than assumed to pass.
+      Local replay verifies sample contracts and reference logic; live Airtable/Sheets/CRM write verification requires your authorized test workspace.
+    </div>
+
+    <h2>Inspect or Re-Run the Standalone Acceptance CLI Locally</h2>
+    <p>
+      Zero external packages, Python 3.10+ standard library only. Supports <strong>CSV, JSON, JSONL, and saved JSON or URL-encoded webhook bodies</strong>
+      with a JSON field mapping file.
+    </p>
+    <pre>curl -O https://z121245017-ai.github.io/services/workflow_acceptance.py
+python3 workflow_acceptance.py --demo
+python3 workflow_acceptance.py --input redacted-events.csv --mapping mapping.json --out acceptance.md</pre>
+
+    <h2>What Is Included vs. Quoted Separately</h2>
+    <ul>
+      <li><strong>Included in the $59 pilot (~2h single-flow scope):</strong> 4-gate verification on 1 authorized staging workflow or redacted export pair, 1-page <code>PASS / FAIL / BLOCKED</code> report with event IDs and root-cause notes, reproducible CLI mapping config, and 1 post-fix re-check.</li>
+      <li><strong>Quoted separately after you see the report:</strong> Multi-system builds, hands-on Make/n8n/API repair work, historical data cleanup, or ongoing scheduled reconciliation monitoring.</li>
+    </ul>
+
+    <div class="cta-box">
+      <h3>Request a $59 Single-Flow Verification Pilot</h3>
+      <p class="small">
+        Send your stack (e.g., Stripe / Gumroad / Shopify / WPForms → Make / n8n / Zapier → Airtable / Google Sheets / CRM)
+        and the symptom you are seeing (dropped rows, duplicates, or refund drift). Do not send production secrets or real customer PII.
+      </p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="mailto:z121245017@gmail.com?subject=Workflow%20Acceptance%20Pilot%20(%2459)&body=Stack%20(source%20-%3E%20automation%20-%3E%20table)%3A%0ASymptom%20(missing%20rows%20%2F%20duplicates%20%2F%20refund%20drift)%3A%0ATest%20material%20available%20(staging%20sandbox%20or%20redacted%20CSV%2FJSON%20export)%3A%0A">Email z121245017@gmail.com</a>
+        <a class="btn btn-secondary" href="./workflow_acceptance.py" download>Download workflow_acceptance.py</a>
+        <a class="btn btn-secondary" href="../try/">Open Free DevSecOps Sandbox</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
