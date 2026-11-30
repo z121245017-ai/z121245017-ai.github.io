@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none';">
-  <title>Workflow Sync Acceptance Pilot ($59) — NovaCraft Studio</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-qmWJN97W5mRtJGBGYXRaaXonUAI7/tjsYEi3txlY77A='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none';">
+  <title>Missing or Duplicate Orders? $59 Workflow Check — NovaCraft Studio</title>
   <link rel="canonical" href="https://z121245017-ai.github.io/services/workflow-acceptance.html">
-  <meta property="og:title" content="$59 Workflow Acceptance Pilot | NovaCraft Studio">
-  <meta property="og:description" content="Get an evidence-based check of one authorized workflow, with four test gates, an event-ID report, and one post-fix re-check.">
+  <meta property="og:title" content="Missing or Duplicate Orders? | NovaCraft Studio">
+  <meta property="og:description" content="See a sample order report. Check one existing workflow for missing rows, duplicates, and refund drift for $59 after acceptance.">
   <meta property="og:url" content="https://z121245017-ai.github.io/services/workflow-acceptance.html">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://z121245017-ai.github.io/assets/og-workflow-workbench.png">
@@ -18,7 +18,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://z121245017-ai.github.io/assets/og-workflow-workbench.png">
   <meta name="twitter:image:alt" content="NovaCraft Studio zero-upload workflow workbench showing Blueprint Audit, Redact, Reconcile Diff, and 4-Gate Check.">
-  <meta name="description" content="Fixed-price $59 acceptance check for one order, webhook, or form-to-table automation (Make, n8n, Zapier, Airtable, Google Sheets, CRM, QuickBooks). Four concrete gates, event-ID report, and one re-check after fixes.">
+  <meta name="description" content="Missing or duplicate orders in Airtable or Google Sheets? Get an event-ID report for one existing Make, n8n, or Zapier workflow and one re-check for $59 after acceptance.">
   <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
   <style>
     :root {
@@ -53,20 +53,49 @@
     .nav { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13.5px; }
     .nav a { color: var(--muted); text-decoration: none; }
     .nav a:hover { color: var(--accent); }
-    .kicker {
-      display: inline-block; padding: 4px 10px; border-radius: 999px;
-      background: var(--pass-bg); color: var(--pass-fg); font-size: 12px; font-weight: 600;
+    .pilot-hero { padding-top: 22px; }
+    .hero-summary { max-width: 39em; }
+    .pilot-terms { max-width: 44em; font-size: 14px; }
+    .proof-receipt {
+      margin: 18px 0 0; max-width: 42em; border: 1px solid var(--border);
+      border-left: 3px solid var(--accent); border-radius: 9px;
+      padding: 12px 14px; background: var(--surface);
+    }
+    .proof-receipt figcaption { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; }
+    .proof-receipt figcaption span { color: var(--muted); }
+    .proof-receipt dl { display: grid; gap: 6px; margin: 10px 0 0; }
+    .proof-receipt dl div { display: grid; grid-template-columns: 105px minmax(0, 1fr); gap: 8px; }
+    .proof-receipt dt { font-size: 13px; font-weight: 650; }
+    .proof-receipt dd { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.4; }
+    .proof-receipt dd code { color: var(--text); }
+    .hero-actions { margin-top: 16px; }
+    .hero-actions .btn { min-height: 44px; }
+    .cta-box h2 { margin-top: 0; }
+    .copy-feedback:empty { margin: 0; }
+    .copy-feedback { margin-top: 10px; }
+    .copy-fallback {
+      width: 100%; min-height: 90px; padding: 8px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text);
+    }
+    .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    button.btn { cursor: pointer; }
+    @media (max-width: 500px) {
+      .wrap { padding-top: 18px; }
+      .topbar { gap: 8px 12px; padding-bottom: 12px; }
+      .nav { gap: 10px; }
+      .pilot-hero { padding-top: 14px; }
+      .hero-actions { gap: 8px; }
+      .hero-actions .btn { padding-inline: 10px; }
+      th, td { padding: 8px 6px; overflow-wrap: anywhere; }
     }
     h1 { margin: 12px 0 10px; font-size: 30px; line-height: 1.25; letter-spacing: -0.02em; }
     h2 { margin: 32px 0 12px; font-size: 20px; letter-spacing: -0.01em; }
     h3 { margin: 0 0 8px; font-size: 15.5px; }
     p { margin: 0 0 14px; color: var(--muted); }
     p strong, li strong { color: var(--text); }
-    .cards { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin: 20px 0 26px; }
     .card {
       background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
     }
-    .metric { font-size: 22px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
     .small { font-size: 13px; color: var(--muted); }
     .compare { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); margin: 14px 0 22px; }
     .tag {
@@ -143,51 +172,45 @@
     <header class="topbar">
       <a class="brand" href="../">NovaCraft Studio</a>
       <nav class="nav" aria-label="Primary">
-        <a href="./workflow-checker.html">Interactive 4-Gate Checker</a>
-        <a href="./">All Pilots</a>
-        <a href="../try/">Free Browser Sandbox</a>
-        <a href="https://github.com/z121245017-ai" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="./">All services</a>
+        <a href="./workflow-checker.html">Free checker</a>
       </nav>
     </header>
-    <nav class="workbench-steps" aria-label="Workflow sync self-check steps">
-      <a href="./blueprint-auditor.html">1. Audit blueprint</a>
-      <a href="./export-redactor.html">2. Redact export</a>
-      <a href="./reconcile-diff.html">3. Reconcile exports</a>
-      <a href="./workflow-checker.html">4. Check four gates</a>
-      <a href="./workflow-acceptance.html" aria-current="page">$59 acceptance pilot</a>
-    </nav>
+    <section class="pilot-hero" aria-labelledby="pilot-title">
+      <h1 id="pilot-title">Missing or duplicate orders in Airtable or Google Sheets?</h1>
+      <p class="hero-summary">Get a one-page report showing which records failed, the event IDs and what to fix first.</p>
+      <p class="pilot-terms"><strong>$59 for one existing workflow and one post-fix re-check.</strong>
+        $0 upfront. PayPal or Base USDC after acceptance. Repairs are quoted separately.</p>
 
-    <span class="kicker">Fixed-Price Pilot · $59 Post-Acceptance · Includes 1 Re-Check</span>
-    <h1>Transaction-to-Table Workflow Acceptance Check</h1>
-    <p>
-      For teams whose <strong>Make, n8n, Zapier, or custom webhook flow</strong> looks green in the execution log
-      but still drops orders, duplicates rows, or drifts out of sync with Airtable, Google Sheets, a CRM, or QuickBooks.
-      You supply an authorized staging sandbox or redacted exports; I run four concrete checks and deliver a one-page
-      <strong>PASS / FAIL / BLOCKED</strong> report with event IDs plus one post-fix re-check.
-    </p>
-    <div class="btn-row" style="margin: 16px 0 22px;">
-      <a class="btn btn-primary" href="./workflow-checker.html">Try the Zero-Upload 4-Gate Checker in Your Browser →</a>
-      <a class="btn btn-secondary" href="./workflow_acceptance.py" download>Download Standalone CLI (EN/ZH + HTML)</a>
-    </div>
+      <figure class="proof-receipt" aria-labelledby="sample-label">
+        <figcaption id="sample-label"><strong>Synthetic sample</strong> <span>Before-fix replay</span></figcaption>
+        <dl>
+          <div><dt>Missing order</dt><dd><code>EVENT-102</code> · Backfill by sale ID.</dd></div>
+          <div><dt>Duplicate order</dt><dd><code>EVENT-101</code> · Upsert with the same sale ID.</dd></div>
+          <div><dt>Refund drift</dt><dd><code>REFUND-101</code> · Preserve refund status when the sale arrives late.</dd></div>
+        </dl>
+      </figure>
 
-    <div class="cards">
-      <div class="card">
-        <div class="metric">$59 Fixed</div>
-        <div class="small">Pilot price for 1 workflow. $0 upfront — settle via PayPal or Base USDC after deliverable review.</div>
+      <div class="btn-row hero-actions">
+        <a class="btn btn-primary" href="#pilot-inquiry">Ask about my workflow</a>
+        <a class="btn btn-secondary" href="#sample-report">See a sample report</a>
       </div>
-      <div class="card">
-        <div class="metric">4 Gates</div>
-        <div class="small">Normal write, same-ID replay, out-of-order refund/update, and missed-event backfill.</div>
+    </section>
+
+    <section class="cta-box" id="pilot-inquiry" aria-labelledby="inquiry-heading">
+      <h2 id="inquiry-heading">Ask privately about one workflow</h2>
+      <p>Tell me which apps are connected, what went wrong and what test material is available.
+        For the first message, please leave out production credentials and real customer data.</p>
+      <p class="small"><strong>$59 after acceptance</strong> covers one existing workflow, its evidence report and one post-fix re-check.
+        We can use an authorized test workspace or redacted exports. Repairs are quoted separately.</p>
+      <div class="btn-row">
+        <a class="btn btn-primary" id="pilot-email" href="mailto:z121245017@gmail.com?subject=Workflow%20Acceptance%20Pilot%20(%2459)&amp;body=Connected%20apps%20(source%20%E2%86%92%20automation%20%E2%86%92%20destination)%3A%0ASymptom%20(what%20is%20missing%2C%20duplicated%20or%20wrong)%3A%0ATest%20conditions%20(authorized%20test%20workspace%20or%20redacted%20exports)%3A%0A">Email z121245017@gmail.com</a>
+        <button class="btn btn-secondary" type="button" data-copy-pilot="address">Copy email address</button>
+        <button class="btn btn-secondary" type="button" data-copy-pilot="inquiry">Copy inquiry template</button>
       </div>
-      <div class="card">
-        <div class="metric">Event-ID Proof</div>
-        <div class="small">Every check cites concrete event IDs. Any check missing test evidence is marked <code>BLOCKED</code>, never guessed.</div>
-      </div>
-      <div class="card">
-        <div class="metric">1 Free Re-Check</div>
-        <div class="small">After your team (or a separately scoped fix) patches the flow, I re-run the same four gates once.</div>
-      </div>
-    </div>
+      <p class="small copy-feedback" id="pilot-copy-feedback" role="status"></p>
+      <textarea class="copy-fallback" id="pilot-copy-fallback" aria-label="Text to copy" readonly hidden></textarea>
+    </section>
 
     <h2>Why Basic "Happy-Path" Tests Miss Real Sync Bugs (Before vs. After)</h2>
     <p>
@@ -215,7 +238,7 @@
       </div>
     </div>
 
-    <h2>Sample One-Page Acceptance Report (Synthetic Replay Output)</h2>
+    <h2 id="sample-report">Sample One-Page Acceptance Report (Synthetic Replay Output)</h2>
     <p>
       Generated directly by running <code>python3 workflow_acceptance.py --demo</code>
       (scope: synthetic fixtures replayed in an isolated reference ledger; buyer staging verification runs separately on authorized test inputs).
@@ -264,6 +287,11 @@
       Local replay verifies sample contracts and reference logic; live Airtable/Sheets/CRM write verification requires your authorized test workspace.
     </div>
 
+    <div class="btn-row">
+      <a class="btn btn-secondary" href="./workflow-checker.html">Try the free checker in your browser</a>
+      <a class="btn btn-secondary" href="./workflow_acceptance.py" download>Download the standalone CLI</a>
+    </div>
+
     <h2>Inspect or Re-Run the Standalone Acceptance CLI Locally</h2>
     <p>
       Zero external packages, Python 3.10+ standard library only. Supports <strong>CSV, JSON, JSONL, and saved JSON or URL-encoded webhook bodies</strong>
@@ -279,18 +307,36 @@ python3 workflow_acceptance.py --input redacted-events.csv --mapping mapping.jso
       <li><strong>Quoted separately after you see the report:</strong> Multi-system builds, hands-on Make/n8n/API repair work, historical data cleanup, or ongoing scheduled reconciliation monitoring.</li>
     </ul>
 
-    <div class="cta-box">
-      <h3>Request a $59 Single-Flow Verification Pilot</h3>
-      <p class="small">
-        Send your stack (e.g., Stripe / Gumroad / Shopify / WPForms → Make / n8n / Zapier → Airtable / Google Sheets / CRM)
-        and the symptom you are seeing (dropped rows, duplicates, or refund drift). Do not send production secrets or real customer PII.
-      </p>
-      <div class="btn-row">
-        <a class="btn btn-primary" href="mailto:z121245017@gmail.com?subject=Workflow%20Acceptance%20Pilot%20(%2459)&body=Stack%20(source%20-%3E%20automation%20-%3E%20table)%3A%0ASymptom%20(missing%20rows%20%2F%20duplicates%20%2F%20refund%20drift)%3A%0ATest%20material%20available%20(staging%20sandbox%20or%20redacted%20CSV%2FJSON%20export)%3A%0A">Email z121245017@gmail.com</a>
-        <a class="btn btn-secondary" href="./workflow_acceptance.py" download>Download workflow_acceptance.py</a>
-        <a class="btn btn-secondary" href="../try/">Open Free DevSecOps Sandbox</a>
-      </div>
-    </div>
+    <nav class="workbench-steps" aria-label="Workflow sync self-check steps">
+      <a href="./blueprint-auditor.html">1. Audit blueprint</a>
+      <a href="./export-redactor.html">2. Redact export</a>
+      <a href="./reconcile-diff.html">3. Reconcile exports</a>
+      <a href="./workflow-checker.html">4. Check four gates</a>
+      <a href="./workflow-acceptance.html" aria-current="page">$59 acceptance pilot</a>
+    </nav>
   </div>
+<script>
+    const email = new URL(document.querySelector('#pilot-email').href);
+    const feedback = document.querySelector('#pilot-copy-feedback');
+    const fallback = document.querySelector('#pilot-copy-fallback');
+
+    document.querySelectorAll('[data-copy-pilot]').forEach((button) => {
+      button.addEventListener('click', async () => {
+        const isAddress = button.dataset.copyPilot === 'address';
+        const text = isAddress ? email.pathname : email.searchParams.get('body');
+        fallback.hidden = true;
+        try {
+          await navigator.clipboard.writeText(text);
+          feedback.textContent = isAddress ? 'Email address copied.' : 'Inquiry template copied.';
+        } catch {
+          fallback.value = text;
+          fallback.hidden = false;
+          fallback.focus();
+          fallback.select();
+          feedback.textContent = 'Copy the selected text using your device’s copy command.';
+        }
+      });
+    });
+  </script>
 </body>
 </html>

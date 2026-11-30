@@ -4,10 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none';">
-  <title>NovaCraft Studio — Productized 48h Engineering, CRM QA &amp; 60fps Technical Video Pilots</title>
+  <title>Workflow Sync and n8n Upgrade Checks | NovaCraft Studio</title>
   <link rel="canonical" href="https://z121245017-ai.github.io/services/">
-  <meta property="og:title" content="Workflow Sync Self-Check Suite | NovaCraft Studio">
-  <meta property="og:description" content="Audit a workflow, redact exports, reconcile transactions, and replay four checks locally. See the $59 workflow acceptance pilot.">
+  <meta property="og:title" content="Workflow Sync and n8n Upgrade Checks | NovaCraft Studio">
+  <meta property="og:description" content="Find missing and duplicate transactions, preview n8n upgrade risks, or request a $59 check for one existing workflow.">
   <meta property="og:url" content="https://z121245017-ai.github.io/services/">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://z121245017-ai.github.io/assets/og-workflow-workbench.png">
@@ -18,7 +18,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://z121245017-ai.github.io/assets/og-workflow-workbench.png">
   <meta name="twitter:image:alt" content="NovaCraft Studio zero-upload workflow workbench showing Blueprint Audit, Redact, Reconcile Diff, and 4-Gate Check.">
-  <meta name="description" content="Fixed-price $29–$79 engineering pilots by NovaCraft Studio (@z121245017-ai): Zero-downtime SQL &amp; lockfile audits, WordPress/Webhook/CRM lead-flow diagnostics, 1080p60 -16 LUFS data videos, and OpenAPI/TLS release gates. $0 upfront, pay after acceptance.">
+  <meta name="description" content="Find missing and duplicate transactions, preview n8n upgrade risks, or request a $59 check for one existing workflow.">
   <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
   <link rel="stylesheet" href="./styles.css">
 </head>
@@ -30,15 +30,15 @@
           <span class="brand-mark" aria-hidden="true">NC</span>
           <span class="brand-title-wrap">
             <span class="brand-title">NovaCraft Studio</span>
-            <span class="brand-sub">/services · Fixed-Price Pilots</span>
+            <span class="brand-sub" data-i18n="brandSub">Workflow checks</span>
           </span>
         </a>
       </div>
 
       <nav class="masthead-actions" aria-label="Services Navigation">
         <a class="nav-link" href="../" data-i18n="navPortal">← 21 MCP Catalog</a>
-        <a class="nav-link nav-link-highlight" href="../try/" data-i18n="navSandbox">Interactive Sandbox (6 Tools)</a>
-        <a class="nav-link" href="#scope-builder" data-i18n="navScopeBuilder">Scope Builder ↓</a>
+        <a class="nav-link nav-link-highlight" href="../try/" data-i18n="navSandbox">Interactive Sandbox (7 Tools)</a>
+        <a class="nav-link" href="#other-pilots" data-i18n="navOtherPilots">Other pilots</a>
         <a class="nav-link" href="https://github.com/z121245017-ai" target="_blank" rel="noopener noreferrer">GitHub</a>
         <div class="lang-switch" role="group" aria-label="Language Switcher">
           <button type="button" class="lang-btn active" data-lang-btn="en">EN</button>
@@ -46,6 +46,19 @@
         </div>
       </nav>
     </header>
+
+    <section class="hero-pilots" aria-labelledby="services-heading">
+      <h1 id="services-heading" data-i18n="heroHeading">Check workflow sync and n8n upgrades</h1>
+      <p class="hero-lead" data-i18n="heroLead">Find missing orders, duplicate rows and upgrade risks in your browser. For $59, get an evidence report on one existing workflow and one post-fix re-check. Pay after acceptance.</p>
+      <div class="contact-actions">
+        <a class="btn btn-primary" id="workflowEmailLink" href="mailto:z121245017@gmail.com?subject=Workflow%20check%20inquiry" data-i18n="workflowEmail">Email about my workflow</a>
+        <button type="button" class="btn" id="copyWorkflowInquiryBtn" data-i18n="copyInquiry">Copy inquiry template</button>
+        <button type="button" class="btn" id="copyWorkflowEmailBtn" data-i18n="copyEmail">Copy email address</button>
+      </div>
+      <p class="contact-note" data-i18n="inquiryNote">Start with your systems, the symptom and the test setup you have. Keep production keys and real customer data private.</p>
+      <p class="contact-status" id="workflowCopyStatus" role="status"></p>
+      <textarea class="copy-fallback" id="workflowCopyFallback" readonly hidden aria-label="Text to copy manually"></textarea>
+    </section>
 
     <section class="workbench-suite" aria-labelledby="workbenchSuiteHeading">
       <div class="workbench-suite-head">
@@ -61,39 +74,12 @@
         <li><a href="./reconcile-diff.html"><strong data-i18n="suiteReconcile">3. Reconcile exports</strong><span data-i18n="suiteReconcileDesc">Match sales to the destination and find gaps.</span></a></li>
         <li><a href="./workflow-checker.html"><strong data-i18n="suiteCheck">4. Check four gates</strong><span data-i18n="suiteCheckDesc">Test writes, replays, refunds and backfill.</span></a></li>
       </ol>
+      <p class="upgrade-example"><a href="./blueprint-auditor.html?preset=n8n-legacy-bundle" data-i18n="suiteUpgrade">See a sample n8n upgrade report</a></p>
     </section>
 
-    <section class="hero-pilots">
-      <div class="hero-badges">
-        <span class="pill pill-pass" data-i18n="badgeZeroUpfront">$0 Upfront · Pay Only After Deliverable Acceptance</span>
-        <span class="pill pill-accent" data-i18n="badgeRecheck">1 In-Scope Verification Re-Check Included</span>
-        <span class="pill" data-i18n="badgeCsp">CSP connect-src 'none' · Local Scope Builder</span>
-      </div>
+    <details class="legacy-pilots" id="other-pilots">
+      <summary data-i18n="otherPilots">Other fixed-price engineering and video pilots</summary>
 
-      <h1 data-i18n="heroHeading">Productized 48h–72h Engineering, CRM QA &amp; 60fps Technical Video Pilots</h1>
-      <p class="hero-lead" data-i18n="heroLead">Bounded, fixed-price engagements ($29–$79 USD / USDC) built on the same deterministic engines behind our 21 containerized MCP servers, 16 @v1 GitHub Actions, and verified public engineering samples.</p>
-
-      <div class="terms-strip">
-        <div class="term-card">
-          <div class="term-val" data-i18n="term1Val">$0.00 Upfront</div>
-          <div class="term-lbl" data-i18n="term1Lbl">Review &amp; accept deliverables before settling</div>
-        </div>
-        <div class="term-card">
-          <div class="term-val" data-i18n="term2Val">48h – 72h</div>
-          <div class="term-lbl" data-i18n="term2Lbl">Predictable single-unit turnaround window</div>
-        </div>
-        <div class="term-card">
-          <div class="term-val" data-i18n="term3Val">1 Free Re-Check</div>
-          <div class="term-lbl" data-i18n="term3Lbl">Post-fix re-test or in-script revision included</div>
-        </div>
-        <div class="term-card">
-          <div class="term-val" data-i18n="term4Val">USDC / USDT / Invoice</div>
-          <div class="term-lbl" data-i18n="term4Lbl">Base USDC, BSC USDT, or USD Commercial Invoice</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4 Standardized Fixed-Price Pilot Packages -->
     <section aria-labelledby="pilotsSectionHeading">
       <div class="section-head">
         <div>
@@ -112,7 +98,7 @@
         <div>
           <div class="section-kicker" data-i18n="builderKicker">Interactive Pilot Scope Builder · 0 Bytes Uploaded</div>
           <h2 id="builderHeading" data-i18n="builderHeading">Configure Your Scope &amp; Generate a Zero-Friction Pilot Request</h2>
-          <p class="section-sub" data-i18n="builderSub">Runs 100% locally in your browser tab under strict CSP connect-src 'none'. Compute exact deliverables, In-Scope vs Out-of-Scope boundaries, and open a pre-filled request.</p>
+          <p class="section-sub" data-i18n="builderSub">Choose a pilot and build a scope brief in your browser. Preview the brief before sharing it by email.</p>
         </div>
       </div>
 
@@ -141,18 +127,18 @@
           </div>
 
           <div class="form-group">
-            <label for="targetSummaryInput" class="field-label" data-i18n="lblTargetSummary">5. Public Repo URL, Form Stack, or Brief Summary (Optional)</label>
+            <label for="targetSummaryInput" class="field-label" data-i18n="lblTargetSummary">5. Project summary for private email (optional)</label>
             <textarea id="targetSummaryInput" class="form-textarea" spellcheck="false" placeholder="e.g. Public repo URL, migration PR count, Gravity Forms -> Make -> HubSpot setup, or 60s video topic (never paste secrets or API keys)..."></textarea>
           </div>
 
           <div class="form-group">
-            <label for="contactInput" class="field-label" data-i18n="lblContact">6. Contact Handle or Work Email for Intake Response</label>
+            <label for="contactInput" class="field-label" data-i18n="lblContact">6. Reply address or contact for private email (optional)</label>
             <input type="text" id="contactInput" class="form-input" spellcheck="false" placeholder="@your-github or engineering@company.com">
           </div>
 
           <label class="checkbox-row" for="redactPublicCheckbox">
             <input type="checkbox" id="redactPublicCheckbox">
-            <span data-i18n="lblRedactCheckbox">Private repository or internal staging URL: omit my summary text from the public GitHub Issue link and coordinate privately via my contact email/handle.</span>
+            <span data-i18n="lblRedactCheckbox">Private project. Hide the public GitHub Issue option.</span>
           </label>
 
           <!-- Settlement Reference Box -->
@@ -161,17 +147,19 @@
               <span class="settlement-title" data-i18n="settlementBoxTitle">Post-Acceptance Settlement Reference</span>
               <span class="no-prepay-badge" data-i18n="noPrepayBadge">DO NOT PAY UPFRONT</span>
             </div>
-            <div class="settlement-wallet-row" id="onchainWalletRow">
+            <div class="settlement-wallet-row hidden" id="onchainWalletRow">
               <div class="wallet-qr-mini" id="settlementQrBox" aria-label="Static QR code for post-acceptance wallet address"></div>
               <div class="wallet-meta">
                 <p class="wallet-note" id="settlementInstructionText"></p>
                 <div class="wallet-addr-bar">
-                  <code class="wallet-addr-code" id="settlementWalletCode">0x445F7447532d3e9300194E289C7C023A5f3CFc9E</code>
+                  <code class="wallet-addr-code" id="settlementWalletCode"></code>
                   <button type="button" class="btn btn-mono" id="copySettlementAddrBtn" data-i18n="copyAddrBtn">Copy Address</button>
                 </div>
+                <p class="contact-status" id="walletCopyStatus" role="status"></p>
+                <textarea class="copy-fallback" id="walletCopyFallback" readonly hidden aria-label="Text to copy manually"></textarea>
               </div>
             </div>
-            <p class="wallet-note hidden" id="invoiceOnlyNote" style="margin:0"></p>
+            <p class="wallet-note" id="invoiceOnlyNote" style="margin:0">Request an itemized USD invoice and confirm the payment method after acceptance.</p>
           </div>
         </div>
 
@@ -218,19 +206,25 @@
           </div>
 
           <div class="submit-actions-grid">
-            <a id="openIntakeIssueBtn" class="btn btn-primary btn-wide" href="https://github.com/z121245017-ai/z121245017-ai.github.io/issues/new" target="_blank" rel="noopener noreferrer" data-i18n="openIssueBtn">Open Pre-Filled GitHub Pilot Issue ↗</a>
-            <button type="button" class="btn btn-wide" id="copyBriefMainBtn" data-i18n="copyBriefMainBtn">Copy Brief for Email / DM</button>
+            <a id="emailIntakeBtn" class="btn btn-primary btn-wide" href="mailto:z121245017@gmail.com?subject=Pilot%20inquiry" data-i18n="emailIntake">Email this brief privately</a>
+            <button type="button" class="btn btn-wide" id="copyBriefMainBtn" data-i18n="copyBriefMainBtn">Copy private brief</button>
           </div>
-          <p class="intake-patrol-note" data-i18n="intakePatrolNote">Public GitHub Note: If your codebase or CRM is private, post only a public stack summary + contact email. Our automated intake check monitors new issues every 3 hours and responds promptly.</p>
+          <p class="contact-status" id="briefCopyStatus" role="status"></p>
+          <textarea class="copy-fallback" id="briefCopyFallback" readonly hidden aria-label="Text to copy manually"></textarea>
+          <p class="public-issue" id="publicIssueOption">
+            <a id="openIntakeIssueBtn" href="https://github.com/z121245017-ai/z121245017-ai.github.io/issues/new" target="_blank" rel="noopener noreferrer" data-i18n="openIssueBtn">Open public GitHub Issue draft</a>
+            <span data-i18n="publicIssueNote">The draft contains selected options only. Your summary and contact stay in the private brief.</span>
+          </p>
         </div>
       </div>
     </section>
+    </details>
 
     <footer class="site-footer">
       <div data-i18n="footerNote">NovaCraft Studio (@z121245017-ai) · Fixed-Price Engineering Pilots · $0 Upfront · Zero External Analytics.</div>
       <div class="footer-links">
         <a href="../" data-i18n="footerPortal">21 MCP Developer Portal</a>
-        <a href="../try/" data-i18n="footerSandbox">6-Tool Interactive Sandbox</a>
+        <a href="../try/" data-i18n="footerSandbox">7-Tool Interactive Sandbox</a>
         <a href="https://github.com/z121245017-ai/novacraft-samples" target="_blank" rel="noopener noreferrer" data-i18n="footerSamples">Public Engineering Samples</a>
         <a href="https://glama.ai/mcp/servers?query=z121245017-ai" target="_blank" rel="noopener noreferrer">Glama Directory</a>
       </div>

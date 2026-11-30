@@ -8,8 +8,9 @@ import { renderQrSvg } from '../try/engines/qrvault_core.mjs';
 export const SERVICES_PAYMENT_CONFIG = {
   walletAddress: '0x445F7447532d3e9300194E289C7C023A5f3CFc9E',
   upfrontUsd: 0,
+  contactEmail: 'z121245017@gmail.com',
+  defaultSettlementId: 'commercial-invoice',
   intakeIssueBaseUrl: 'https://github.com/z121245017-ai/z121245017-ai.github.io/issues/new',
-  intakePatrolHours: 3,
   settlementOptions: [
     {
       id: 'base-usdc',
@@ -426,7 +427,7 @@ export function buildPilotScopePlan({
   pilotId = 'pilot-01',
   stackPresetId = '',
   turnaroundId = 'standard',
-  settlementId = 'base-usdc',
+  settlementId = SERVICES_PAYMENT_CONFIG.defaultSettlementId,
   targetSummary = '',
   contactChannel = '',
   redactPublicIssue = false,
@@ -440,22 +441,17 @@ export function buildPilotScopePlan({
     TURNAROUND_WINDOWS.find((w) => w.id === turnaroundId) || TURNAROUND_WINDOWS[0];
   const settlement =
     SERVICES_PAYMENT_CONFIG.settlementOptions.find((s) => s.id === settlementId) ||
-    SERVICES_PAYMENT_CONFIG.settlementOptions[0];
+    SERVICES_PAYMENT_CONFIG.settlementOptions.find((s) => s.id === SERVICES_PAYMENT_CONFIG.defaultSettlementId);
 
   const cleanTarget = String(targetSummary || '').trim();
   const cleanContact = String(contactChannel || '').trim();
 
-  const defaultTargetFallback = isZh
-    ? '（未填写公开仓库/站点摘要——可仅描述技术栈规模，敏感地址私下交接）'
-    : '(No public repo/URL entered — share only high-level stack summary here if private)';
+  const defaultTargetFallback = isZh ? '（未填摘要）' : '(No project summary provided)';
   const defaultContactFallback = isZh
     ? '@your-github 或 work-email@company.com'
     : '@your-github or eng-lead@company.com';
 
   const localTargetDisplay = cleanTarget || defaultTargetFallback;
-  const publicIssueTargetDisplay = redactPublicIssue
-    ? '[Redacted for public GitHub Issue — private repo/staging details will be shared directly via the contact channel]'
-    : cleanTarget || '[Public summary only — share private repo/staging access after intake response]';
   const contactDisplay = cleanContact || defaultContactFallback;
 
   const effectiveSlaEn =
@@ -492,7 +488,7 @@ export function buildPilotScopePlan({
         ...(settlement.kind === 'onchain'
           ? [`- **验收后收款地址 (Base USDC / BSC USDT)**: \`${SERVICES_PAYMENT_CONFIG.walletAddress}\`（请勿提前打款）`]
           : [`- **账单形式**: 验收通过后出具正式 USD Commercial Invoice 明细单`]),
-        `- **项目公开摘要 / 仓库或站点说明**: ${localTargetDisplay}`,
+        `- **项目摘要 / 仓库或站点说明**: ${localTargetDisplay}`,
         `- **接收响应的联系渠道**: \`${contactDisplay}\``,
         ``,
         `#### 1. 确定性交付清单 (Deliverables)`,
@@ -537,8 +533,7 @@ export function buildPilotScopePlan({
 
   const briefMarkdown = briefLines.join('\n');
 
-  // Public GitHub Issue body is always clear, structured English/bilingual-friendly for fast 3h triage,
-  // and honors redactPublicIssue so private URLs/secrets are never accidentally posted publicly.
+  // Keep free-text inputs in the private brief. The GitHub URL only uses catalog values.
   const issueTitle = `[Pilot Request] ${pilot.code}: ${pilot.titleEn} ($${pilot.priceUsd} · $0 Upfront)`;
   const publicIssueBody = [
     `### NovaCraft Fixed-Price Pilot Intake Request`,
@@ -547,15 +542,13 @@ export function buildPilotScopePlan({
     `- **Fixed Pilot Rate**: \`$${pilot.priceUsd}.00 USD\` (\`$0.00\` upfront · pay after acceptance)`,
     `- **Target Stack / Pipeline**: \`${stackPreset.labelEn}\``,
     `- **Requested Turnaround**: \`${effectiveSlaEn}\``,
-    `- **Post-Acceptance Settlement Preference**: \`${settlement.labelEn}\``,
-    `- **Public Context Summary**: ${publicIssueTargetDisplay}`,
-    `- **Contact Channel (GitHub / Work Email)**: \`${contactDisplay}\``,
+    `- **Project details and contact**: Shared privately by email (omitted from this draft).`,
     ``,
     `#### Agreed Pilot Scope & Re-Check Boundary`,
     `- **Bounded Unit**: ${pilot.unitScopeEn}`,
     `- **Included Re-Check**: ${pilot.recheckClauseEn}`,
     ``,
-    `> **Privacy & Patrol Note**: Do not paste private keys, credentials, or unredacted customer PII in public GitHub Issues. Our automated intake check scans new pilot issues every ${SERVICES_PAYMENT_CONFIG.intakePatrolHours} hours and will reach out via your contact channel to confirm read-only inputs.`
+    `> This issue will be public if submitted. Share any project details or contact information privately.`
   ].join('\n');
 
   const params = new URLSearchParams({

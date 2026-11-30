@@ -331,3 +331,25 @@ test('the printable reconciliation escapes actual custom column names and transa
   assert.match(html, /1 additional difference in the workbench/);
   assert.doesNotMatch(html, /<\/?script\b/i);
 });
+
+test('the landing preview keeps synthetic Shopify results separate from an empty comparison form', () => {
+  const page = readFileSync(new URL('../services/reconcile-diff.html', import.meta.url), 'utf8');
+  const preview = page.match(/<section class="sample-preview"[\s\S]*?<\/section>/)?.[0];
+  assert.match(preview, /Synthetic sample: Shopify → Sheets/);
+  assert.match(preview, /id="download-sample-backfill"/);
+  assert.match(preview, /href="#compare-exports"/);
+  assert.ok(page.indexOf(preview) < page.indexOf('id="compare-exports"'));
+  assert.match(page, /downloadBackfill\(sampleResult, 'synthetic-missing-backfill.csv'\)/);
+  assert.match(page, /downloadBackfill\(result, 'missing-backfill.csv'\)/);
+  assert.doesNotMatch(page, /setInputs\(PRESETS\.shopify\)/);
+  assert.match(page, /<link rel="icon" type="image\/svg\+xml" href="\.\.\/assets\/favicon\.svg">/);
+  for (const side of ['source', 'table']) {
+    assert.match(page, new RegExp('<textarea id="' + side + '-text"[^>]*></textarea>'));
+    const details = [...page.matchAll(/<details class="form-controls">([\s\S]*?)<\/details>/g)]
+      .map(([, controls]) => controls).find((controls) => controls.includes('id="' + side + '-format"'));
+    for (const control of ['format', 'scale', 'amount-format']) {
+      assert.match(details, new RegExp('id="' + side + '-' + control + '"'));
+    }
+    assert.doesNotMatch(details, new RegExp('id="' + side + '-id"'));
+  }
+});

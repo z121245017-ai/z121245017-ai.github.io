@@ -9,15 +9,19 @@ import {
 
 const I18N = {
   en: {
+    brandSub: 'Workflow checks',
     navPortal: '← 21 MCP Catalog',
-    navSandbox: 'Interactive Sandbox (6 Tools)',
-    navScopeBuilder: 'Scope Builder ↓',
-    badgeZeroUpfront: '$0 Upfront · Pay Only After Deliverable Acceptance',
-    badgeRecheck: '1 In-Scope Verification Re-Check Included',
-    badgeCsp: "CSP connect-src 'none' · Local Scope Builder",
-    heroHeading: 'Productized 48h–72h Engineering, CRM QA & 60fps Technical Video Pilots',
-    heroLead:
-      'Bounded, fixed-price engagements ($29–$79 USD / USDC) built on the same deterministic engines behind our 21 containerized MCP servers, 16 @v1 GitHub Actions, and verified public engineering samples.',
+    navSandbox: 'Interactive Sandbox (7 Tools)',
+    navOtherPilots: 'Other pilots',
+    heroHeading: 'Check workflow sync and n8n upgrades',
+    heroLead: 'Find missing orders, duplicate rows and upgrade risks in your browser. For $59, get an evidence report on one existing workflow and one post-fix re-check. Pay after acceptance.',
+    workflowEmail: 'Email about my workflow',
+    copyInquiry: 'Copy inquiry template',
+    copyEmail: 'Copy email address',
+    inquiryNote: 'Start with your systems, the symptom and the test setup you have. Keep production keys and real customer data private.',
+    inquirySubject: 'Workflow check inquiry',
+    inquiryBody: 'Systems (source → automation → destination):\nSymptom (missing rows, duplicates or refund drift):\nTest setup available (staging or redacted exports):\n',
+    otherPilots: 'Other fixed-price engineering and video pilots',
     suiteHeading: 'Workflow Sync Self-Check Suite',
     suiteLead: 'Four zero-upload tools. Your workflows and exports stay in your browser.',
     suitePilot: 'View the $59 acceptance pilot',
@@ -29,14 +33,7 @@ const I18N = {
     suiteReconcileDesc: 'Match sales to the destination and find gaps.',
     suiteCheck: '4. Check four gates',
     suiteCheckDesc: 'Test writes, replays, refunds and backfill.',
-    term1Val: '$0.00 Upfront',
-    term1Lbl: 'Review & accept deliverables before settling',
-    term2Val: '48h – 72h',
-    term2Lbl: 'Predictable single-unit turnaround window',
-    term3Val: '1 Free Re-Check',
-    term3Lbl: 'Post-fix re-test or in-script revision included',
-    term4Val: 'USDC / USDT / Invoice',
-    term4Lbl: 'Base USDC, BSC USDT, or USD Commercial Invoice',
+    suiteUpgrade: 'See a sample n8n upgrade report',
     pilotsKicker: 'Fixed-Scope Menu · Transparent Boundaries',
     pilotsHeading: 'Choose a Standardized Pilot Package ($29–$79)',
     pilotsSub:
@@ -47,19 +44,17 @@ const I18N = {
     upfrontNoteCard: '$0 upfront · Pay after acceptance',
     builderKicker: 'Interactive Pilot Scope Builder · 0 Bytes Uploaded',
     builderHeading: 'Configure Your Scope & Generate a Zero-Friction Pilot Request',
-    builderSub:
-      "Runs 100% locally in your browser tab under strict CSP connect-src 'none'. Compute exact deliverables, In-Scope vs Out-of-Scope boundaries, and open a pre-filled request.",
+    builderSub: 'Choose a pilot and build a scope brief in your browser. Preview the brief before sharing it by email.',
     lblPilotSelect: '1. Select Fixed-Price Pilot Package',
     lblStackSelect: '2. Repository / Workflow / Source Profile',
     lblTurnaroundSelect: '3. Target Turnaround & Milestone Mode',
     lblSettlementSelect: '4. Post-Acceptance Settlement Preference ($0 Upfront)',
-    lblTargetSummary: '5. Public Repo URL, Form Stack, or Brief Summary (Optional)',
+    lblTargetSummary: '5. Project summary for private email (optional)',
     placeholderTargetSummary:
       'e.g. Public repo URL, migration PR count, Gravity Forms -> Make -> HubSpot setup, or 60s video topic (never paste secrets or API keys)...',
-    lblContact: '6. Contact Handle or Work Email for Intake Response',
+    lblContact: '6. Reply address or contact for private email (optional)',
     placeholderContact: '@your-github or engineering@company.com',
-    lblRedactCheckbox:
-      'Private repository or internal staging URL: omit my summary text from the public GitHub Issue link and coordinate privately via my contact email/handle.',
+    lblRedactCheckbox: 'Private project. Hide the public GitHub Issue option.',
     settlementBoxTitle: 'Post-Acceptance Settlement Reference',
     noPrepayBadge: 'DO NOT PAY UPFRONT',
     copyAddrBtn: 'Copy Address',
@@ -69,28 +64,34 @@ const I18N = {
     outScopeHeading: '✕ Out-of-Scope (Separate Milestone)',
     briefPreviewLbl: 'Structured Pilot Scope Brief (Markdown)',
     copyBriefBtn: 'Copy Structured Brief',
-    openIssueBtn: 'Open Pre-Filled GitHub Pilot Issue ↗',
-    copyBriefMainBtn: 'Copy Brief for Email / DM',
-    copied: 'Copied!',
+    emailIntake: 'Email this brief privately',
+    pilotSubject: 'Pilot inquiry',
+    openIssueBtn: 'Open public GitHub Issue draft',
+    copyBriefMainBtn: 'Copy private brief',
+    copied: 'Copied.',
+    copyManually: 'Copy the selected text.',
     bannerUpfrontSub: '$0.00 Upfront · 1 Free Re-Check',
-    intakePatrolNote:
-      'Public GitHub Note: If your codebase or CRM is private, post only a public stack summary + contact email. Our automated intake check monitors new issues every 3 hours and responds promptly.',
+    publicIssueNote: 'The draft contains selected options only. Your summary and contact stay in the private brief.',
     footerNote:
       'NovaCraft Studio (@z121245017-ai) · Fixed-Price Engineering Pilots · $0 Upfront · Zero External Analytics.',
     footerPortal: '21 MCP Developer Portal',
-    footerSandbox: '6-Tool Interactive Sandbox',
+    footerSandbox: '7-Tool Interactive Sandbox',
     footerSamples: 'Public Engineering Samples'
   },
   zh: {
+    brandSub: '工作流验收',
     navPortal: '← 21 款 MCP 总目录',
-    navSandbox: '六合一在线试用沙盒',
-    navScopeBuilder: '需求定界生成器 ↓',
-    badgeZeroUpfront: '$0 预付 · 验收交付物满意后再付款',
-    badgeRecheck: '每单含原范围内 1 次免费复测/微调',
-    badgeCsp: "严格 CSP connect-src 'none' · 纯本地浏览器计算，数据不上传",
-    heroHeading: '产品化 48h–72h 技术审计、CRM 防丢单诊断与 60fps 数据视频试点服务',
-    heroLead:
-      '清晰定界、固定单价（$29–$79 USD / USDC）的专业技术试点服务，底层依托 NovaCraft 公开维护的 21 款容器化 MCP 服务、16 款 @v1 GitHub Actions 与可在线查验的实测工程样品。',
+    navSandbox: '七合一在线试用沙盒',
+    navOtherPilots: '其他试单',
+    heroHeading: '检查工作流漏单与 n8n 升级风险',
+    heroLead: '在浏览器中查找漏单、重复记录和升级风险。$59 验收一条已有流程，交付证据报告和一次修后复测，验收后付款。',
+    workflowEmail: '邮件咨询我的工作流',
+    copyInquiry: '复制询问模板',
+    copyEmail: '复制邮箱',
+    inquiryNote: '首次联系只需说明系统、症状和可用测试条件。请勿发送生产密钥或真实客户资料。',
+    inquirySubject: '工作流验收询问',
+    inquiryBody: '系统（来源 → 自动化 → 目标表）：\n症状（漏单、重复记录或退款错账）：\n可用测试条件（测试环境或脱敏导出）：\n',
+    otherPilots: '其他固定价工程和视频试单',
     suiteHeading: '工作流同步自检套件',
     suiteLead: '四款零上传工具。工作流和导出文件都留在浏览器内。',
     suitePilot: '查看 $59 验收试单',
@@ -102,14 +103,7 @@ const I18N = {
     suiteReconcileDesc: '核对源账单与目标表，找出同步差异。',
     suiteCheck: '4. 四关验收',
     suiteCheckDesc: '检查写入、重放、退款和补录。',
-    term1Val: '$0.00 零预付',
-    term1Lbl: '先审阅并验收交付物，满意后再结算',
-    term2Val: '48h – 72h',
-    term2Lbl: '单点明确范围，确定性交付周期',
-    term3Val: '含 1 次复测/微调',
-    term3Lbl: '明文包含修复后复核重测或原稿微调',
-    term4Val: 'USDC / USDT / 账单',
-    term4Lbl: '支持 Base USDC、BSC USDT 或正式商业账单',
+    suiteUpgrade: '查看 n8n 升级样例报告',
     pilotsKicker: '标准化固定价服务单 · 边界透明无隐藏加价',
     pilotsHeading: '四大标准化固定价试点服务包 ($29–$79)',
     pilotsSub:
@@ -120,19 +114,17 @@ const I18N = {
     upfrontNoteCard: '$0 预付 · 验收后结算',
     builderKicker: '交互式需求定界与委托单生成器 · 纯本地运行零上传',
     builderHeading: '在线核定交付边界并一键生成试点委托单',
-    builderSub:
-      "在浏览器标签页本地运行（CSP connect-src 'none' 物理阻断外发），实时生成准确交付清单、包含/不含边界、1 次免费复测条款及预填委托单。",
+    builderSub: '在浏览器中选择试单并生成需求摘要。发邮件前可预览内容。',
     lblPilotSelect: '1. 选择固定价试点服务包',
     lblStackSelect: '2. 目标仓库 / 表单链路 / 成片素材类型',
     lblTurnaroundSelect: '3. 期望交付周期与里程碑模式',
     lblSettlementSelect: '4. 验收后结算方式偏好（$0 预付）',
-    lblTargetSummary: '5. 公开仓库链接、表单架构或需求摘要（选填，勿贴私钥或敏感密码）',
+    lblTargetSummary: '5. 私密邮件的项目摘要（选填）',
     placeholderTargetSummary:
       '例如：公开 GitHub 仓库地址、迁移脚本数量、Gravity Forms -> Make -> HubSpot 链路现象，或 60 秒视频主题说明…',
-    lblContact: '6. 接收响应的 GitHub ID 或工作邮箱',
+    lblContact: '6. 私密邮件的回复邮箱或联系方式（选填）',
     placeholderContact: '@your-github 或 work-email@company.com',
-    lblRedactCheckbox:
-      '涉及私有仓库或内部测试站点：在公开 GitHub Issue 链接中自动隐去上方具体摘要，仅提交技术栈类型与联系邮箱，待响应后私下交接。',
+    lblRedactCheckbox: '私密项目。隐藏公开 GitHub Issue 选项。',
     settlementBoxTitle: '验收通过后结算参考信息',
     noPrepayBadge: '验收前请勿提前打款',
     copyAddrBtn: '复制收款地址',
@@ -142,16 +134,18 @@ const I18N = {
     outScopeHeading: '✕ 不含范围 (超出按独立里程碑另报)',
     briefPreviewLbl: '结构化试点定界书预览 (Markdown)',
     copyBriefBtn: '复制结构化 Brief',
-    openIssueBtn: '一键打开预填 GitHub 试点委托单 ↗',
-    copyBriefMainBtn: '一键复制 Brief 文本',
+    emailIntake: '通过私密邮件发送摘要',
+    pilotSubject: '试单询问',
+    openIssueBtn: '打开公开 GitHub Issue 草稿',
+    copyBriefMainBtn: '复制私密摘要',
     copied: '已复制',
+    copyManually: '请复制选中的文字。',
     bannerUpfrontSub: '$0.00 预付 · 含 1 次免费复测',
-    intakePatrolNote:
-      '公开委托单提示：若您的代码库或 CRM 含私有信息，可仅填公开摘要并留下联系邮箱，我们的 3 小时自动化巡检会自动捕捉并及时响应对接。',
+    publicIssueNote: '草稿只包含所选的固定选项。项目摘要和联系方式仅保留在私密委托单中。',
     footerNote:
       'NovaCraft Studio (@z121245017-ai) · 标准化固定价工程试点 · 零预付验收结算 · 无第三方统计脚本。',
     footerPortal: '21 款 MCP 开发者门户',
-    footerSandbox: '六合一在线试用沙盒',
+    footerSandbox: '七合一在线试用沙盒',
     footerSamples: '公开实测工程样品库'
   }
 };
@@ -161,7 +155,7 @@ const state = {
   pilotId: 'pilot-01',
   stackPresetId: 'node-pg',
   turnaroundId: 'standard',
-  settlementId: 'base-usdc',
+  settlementId: SERVICES_PAYMENT_CONFIG.defaultSettlementId,
   targetSummary: '',
   contactChannel: '',
   redactPublicIssue: false,
@@ -207,32 +201,50 @@ function saveLang(lang) {
   }
 }
 
-async function copyWithFeedback(btnEl, text) {
-  const original = btnEl.textContent;
+function setMailto(linkId, subject, body) {
+  const email = SERVICES_PAYMENT_CONFIG.contactEmail;
+  const fields = new URLSearchParams({ subject, body });
+  const query = fields.toString().replace(/\+/g, '%20');
+  document.getElementById(linkId).href = `mailto:${email}?${query}`;
+}
+
+async function copyWithFeedback(text, section) {
+  const status = document.getElementById(`${section}CopyStatus`);
+  const fallback = document.getElementById(`${section}CopyFallback`);
   try {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      await navigator.clipboard.writeText(text);
-    } else {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-    }
-    btnEl.textContent = t('copied');
-    setTimeout(() => {
-      btnEl.textContent = original;
-    }, 1300);
+    await navigator.clipboard.writeText(text);
+    fallback.hidden = true;
+    status.textContent = t('copied');
   } catch {
-    btnEl.textContent = original;
+    fallback.value = text;
+    fallback.hidden = false;
+    fallback.focus();
+    fallback.select();
+    status.textContent = t('copyManually');
+  }
+}
+
+// Previously shared pilot and builder links still open the relevant section.
+function revealPilotAnchor() {
+  const hash = window.location.hash.slice(1);
+  const pilot = PILOT_PACKAGES.find(({ id }) => id === hash);
+  if (pilot && pilot.id !== state.pilotId) {
+    state.pilotId = pilot.id;
+    state.stackPresetId = pilot.stackPresets[0].id;
+    renderAll();
+  }
+  if (hash === 'other-pilots' || hash === 'scope-builder' || pilot) {
+    document.getElementById('other-pilots').open = true;
+    document.getElementById(hash)?.scrollIntoView();
   }
 }
 
 function applyStaticTranslations() {
   document.documentElement.lang = state.lang === 'zh' ? 'zh-CN' : 'en';
+  document.title = state.lang === 'zh'
+    ? '工作流同步及 n8n 升级检查 | NovaCraft Studio'
+    : 'Workflow Sync and n8n Upgrade Checks | NovaCraft Studio';
+  setMailto('workflowEmailLink', t('inquirySubject'), t('inquiryBody'));
   document.querySelectorAll('[data-i18n]').forEach((el) => {
     const key = el.getAttribute('data-i18n');
     if (key) el.textContent = t(key);
@@ -390,16 +402,20 @@ function renderScopePlanOutput() {
   const settlementInstr = document.getElementById('settlementInstructionText');
   const instrText = isZh ? plan.settlement.instructionZh : plan.settlement.instructionEn;
 
-  if (plan.settlement.kind === 'onchain') {
-    if (onchainRow) onchainRow.classList.remove('hidden');
-    if (invoiceNote) invoiceNote.classList.add('hidden');
-    if (settlementInstr) settlementInstr.textContent = instrText;
+  const onchain = plan.settlement.kind === 'onchain';
+  onchainRow.classList.toggle('hidden', !onchain);
+  invoiceNote.classList.toggle('hidden', onchain);
+  const qrBox = document.getElementById('settlementQrBox');
+  if (onchain) {
+    if (!qrBox.firstElementChild) qrBox.innerHTML = renderSettlementWalletQrSvg();
+    document.getElementById('settlementWalletCode').textContent = SERVICES_PAYMENT_CONFIG.walletAddress;
+    settlementInstr.textContent = instrText;
   } else {
-    if (onchainRow) onchainRow.classList.add('hidden');
-    if (invoiceNote) {
-      invoiceNote.classList.remove('hidden');
-      invoiceNote.textContent = instrText;
-    }
+    qrBox.replaceChildren();
+    document.getElementById('settlementWalletCode').textContent = '';
+    document.getElementById('walletCopyStatus').textContent = '';
+    document.getElementById('walletCopyFallback').hidden = true;
+    invoiceNote.textContent = instrText;
   }
 
   const bannerCode = document.getElementById('outBannerCode');
@@ -445,10 +461,9 @@ function renderScopePlanOutput() {
     briefPre.textContent = plan.briefMarkdown;
   }
 
-  const openIssueBtn = document.getElementById('openIntakeIssueBtn');
-  if (openIssueBtn) {
-    openIssueBtn.setAttribute('href', plan.issueUrl);
-  }
+  setMailto('emailIntakeBtn', t('pilotSubject'), plan.briefMarkdown);
+  document.getElementById('openIntakeIssueBtn').href = plan.issueUrl;
+  document.getElementById('publicIssueOption').hidden = plan.redactPublicIssue;
 }
 
 function renderAll() {
@@ -459,10 +474,13 @@ function renderAll() {
 }
 
 function initEvents() {
-  const qrBox = document.getElementById('settlementQrBox');
-  if (qrBox) {
-    qrBox.innerHTML = renderSettlementWalletQrSvg();
-  }
+  document.getElementById('copyWorkflowInquiryBtn').addEventListener('click', () => {
+    copyWithFeedback(t('inquiryBody'), 'workflow');
+  });
+  document.getElementById('copyWorkflowEmailBtn').addEventListener('click', () => {
+    copyWithFeedback(SERVICES_PAYMENT_CONFIG.contactEmail, 'workflow');
+  });
+  window.addEventListener('hashchange', revealPilotAnchor);
 
   document.querySelectorAll('[data-lang-btn]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -555,21 +573,21 @@ function initEvents() {
   const copyAddrBtn = document.getElementById('copySettlementAddrBtn');
   if (copyAddrBtn) {
     copyAddrBtn.addEventListener('click', () => {
-      copyWithFeedback(copyAddrBtn, SERVICES_PAYMENT_CONFIG.walletAddress);
+      copyWithFeedback(SERVICES_PAYMENT_CONFIG.walletAddress, 'wallet');
     });
   }
 
   const copyBriefMiniBtn = document.getElementById('copyBriefMiniBtn');
   if (copyBriefMiniBtn) {
     copyBriefMiniBtn.addEventListener('click', () => {
-      copyWithFeedback(copyBriefMiniBtn, state.lastBriefMarkdown);
+      copyWithFeedback(state.lastBriefMarkdown, 'brief');
     });
   }
 
   const copyBriefMainBtn = document.getElementById('copyBriefMainBtn');
   if (copyBriefMainBtn) {
     copyBriefMainBtn.addEventListener('click', () => {
-      copyWithFeedback(copyBriefMainBtn, state.lastBriefMarkdown);
+      copyWithFeedback(state.lastBriefMarkdown, 'brief');
     });
   }
 }
@@ -577,3 +595,4 @@ function initEvents() {
 loadInitialState();
 renderAll();
 initEvents();
+revealPilotAnchor();

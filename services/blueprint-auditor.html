@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-FywZHLQuIEboPT2MsFSdqbFUl2HS2GXXK5MvrRs++XU='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-B60mdeckYzwvpkojMrfkmod4BKuHfZz9Ce+AilNAhcY='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none';">
   <meta name="description" content="Review Make and n8n workflow exports for sync risks and check n8n exports for selected upgrade blockers. Files stay in this tab.">
-  <link rel="icon" href="data:,">
-  <title>Workflow Blueprint Auditor | NovaCraft Studio</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <title>Workflow Blueprint Audit &amp; n8n Upgrade Checks | NovaCraft Studio</title>
   <link rel="canonical" href="https://z121245017-ai.github.io/services/blueprint-auditor.html">
-  <meta property="og:title" content="Workflow Blueprint Auditor | NovaCraft Studio">
-  <meta property="og:description" content="Check Make and n8n workflow exports for sync risks and selected n8n upgrade blockers. Configuration files stay in your browser tab.">
+  <meta property="og:title" content="Workflow Blueprint Audit &amp; n8n Upgrade Checks | NovaCraft Studio">
+  <meta property="og:description" content="See selected n8n upgrade blockers or Make and n8n sync risks. Try a synthetic sample before checking your own export locally.">
   <meta property="og:url" content="https://z121245017-ai.github.io/services/blueprint-auditor.html">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://z121245017-ai.github.io/assets/og-workflow-workbench.png">
@@ -116,7 +116,13 @@
       resize: vertical;
     }
 
-    .result-head { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 9px; }
+    .result-preview { margin: 0 0 20px; border-left: 3px solid var(--accent); padding: 12px 14px; background: var(--surface); }
+    .result-preview h2 { margin-bottom: 3px; }
+    .result-preview .actions { margin-top: 10px; }
+    .support-date { margin-top: 8px; }
+    .support-date a { color: var(--text); }
+    #sample-blockers { margin: 4px 0 0; padding-inline-start: 20px; color: var(--risk); font-size: 14px; overflow-wrap: anywhere; }
+    #sample-findings { margin-top: 7px; }
     .language-control { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 14px; }
     .language-control select { min-height: 40px; border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; background: var(--deep); color: var(--text); font: inherit; }
     .status { margin-top: 6px; font-size: 14px; font-variant-numeric: tabular-nums; }
@@ -221,11 +227,32 @@
     <main>
       <div class="intro">
         <h1 data-zh="工作流蓝图体检">Workflow blueprint auditor</h1>
-        <p data-zh="检查 Make 或 n8n 导出的同步风险，也可检查 n8n 工作流的已知升级阻断项。单份工作流或批量包均留在当前浏览器标签页。">Check a Make or n8n export for sync risks and review selected upgrade blockers in n8n workflows. Single workflows and batches stay in this browser tab.</p>
+        <p data-zh="检查 Make 或 n8n 工作流的同步风险和已知升级阻断。导出文件留在当前浏览器标签页。">Check Make and n8n exports for sync risks and selected upgrade blockers. Files stay in this tab.</p>
+        <p class="support-date"><a href="https://support.n8n.io/article/how-do-i-prepare-for-n-8-n-3-0" target="_blank" rel="noopener noreferrer" data-zh="n8n 1.x 于 2026 年 12 月 31 日停止支持">n8n 1.x support ends December 31, 2026</a></p>
       </div>
       <noscript><p>Enable JavaScript to audit an export in this browser.</p></noscript>
 
-      <section aria-label="Blueprint input">
+      <section class="result-preview" id="results" aria-labelledby="results-heading">
+        <h2 id="results-heading" data-zh="体检结果">Audit results</h2>
+        <p id="run-context"></p>
+        <p class="status status-line" id="report-status" role="status">
+          <output id="verdict"></output>
+          <span id="summary">Choose a sample or provide an export to get started.</span>
+        </p>
+        <div id="sample-findings" hidden>
+          <ul id="sample-blockers" aria-label="Upgrade blockers in the synthetic sample"></ul>
+          <a href="#batch-overview" data-zh="按工作流查看升级证据">Review evidence by workflow</a>
+        </div>
+        <div class="actions">
+          <a href="#audit-input" data-zh="检查你的导出">Check your export</a>
+          <button type="button" id="download-printable" disabled data-zh="下载可打印报告 (.html)">Download printable report (.html)</button>
+          <button type="button" id="copy-report" disabled data-zh="复制 Markdown（英文）">Copy Markdown</button>
+        </div>
+        <p id="copy-state" aria-live="polite"></p>
+        <textarea id="copy-fallback" readonly hidden aria-label="Markdown report for manual copy"></textarea>
+      </section>
+
+      <section id="audit-input" aria-label="Blueprint input">
         <fieldset>
           <legend data-zh="载入合成样例">Load a synthetic sample</legend>
           <div class="actions">
@@ -253,22 +280,7 @@
         </details>
       </section>
 
-      <section class="section" id="results" aria-labelledby="results-heading">
-        <div class="result-head">
-          <div>
-            <h2 id="results-heading" data-zh="体检结果">Audit results</h2>
-            <p id="run-context"></p>
-          </div>
-          <div class="actions">
-            <button type="button" id="download-printable" disabled data-zh="下载可打印报告 (.html)">Download printable report (.html)</button>
-            <button type="button" id="copy-report" disabled data-zh="复制 Markdown（英文）">Copy Markdown</button>
-          </div>
-        </div>
-        <p class="status status-line" id="report-status" role="status">
-          <output id="verdict"></output>
-          <span id="summary">Choose a sample or provide an export to get started.</span>
-        </p>
-        <p id="copy-state" aria-live="polite"></p>
+      <div>
         <section class="result-group" id="batch-overview" aria-labelledby="batch-heading" hidden>
           <h3 id="batch-heading" data-zh="批量工作流">Workflows in this batch</h3>
           <p data-zh="编号与导出中的顺序相同。选择某条工作流查看证据。">Numbers follow the export order. Choose a workflow to see its evidence.</p>
@@ -313,8 +325,7 @@
           <p data-zh="导出文件不包含这些证据。请结合实际部署和目标版本复核。">Check these items against your deployment and target version. They are outside the export scan.</p>
           <ul class="instance-list" id="instance-check-rows"></ul>
         </section>
-        <textarea id="copy-fallback" readonly hidden aria-label="Markdown report for manual copy"></textarea>
-      </section>
+      </div>
     </main>
     <footer class="section pilot" aria-labelledby="pilot-heading">
       <h2 id="pilot-heading" data-zh="$59 工作流验收试单">$59 workflow acceptance pilot</h2>
@@ -344,6 +355,8 @@
     const status = byId('report-status');
     const verdict = byId('verdict');
     const summary = byId('summary');
+    const sampleFindings = byId('sample-findings');
+    const sampleBlockers = byId('sample-blockers');
     const table = byId('results-table');
     const rows = byId('result-rows');
     const copyButton = byId('copy-report');
@@ -389,6 +402,8 @@
       currentReport = undefined;
       workflowIndex = 0;
       isSynthetic = Boolean(presetKey);
+      sampleFindings.hidden = true;
+      sampleBlockers.replaceChildren();
       table.hidden = true;
       rows.replaceChildren();
       batch.hidden = true;
@@ -515,6 +530,13 @@
       if (!isBatch && !result.findings.length && !result.upgrade?.findings.length) {
         summary.textContent += t('. Supported checks found no signals in this export.', '。当前覆盖的检查未发现异常。');
       }
+      if (isSynthetic && isBatch) {
+        const blockers = result.workflows.flatMap(({ result: workflow }) =>
+          workflow.upgrade.findings.filter(({ status }) => status === 'BLOCKER'));
+        sampleBlockers.replaceChildren(...blockers.map((finding) =>
+          textElement('li', 'v' + finding.version + ' · ' + finding.rule + ' · ' + finding.node.label)));
+        sampleFindings.hidden = blockers.length === 0;
+      }
       batch.hidden = !isBatch;
       if (isBatch) {
         const fragment = document.createDocumentFragment();
@@ -640,6 +662,7 @@
       document.documentElement.lang = t('en', 'zh-Hans');
       for (const [element, english] of bilingual) element.textContent = t(english, element.dataset.zh);
       input.setAttribute('placeholder', t('Paste a Make blueprint, n8n workflow, or n8n batch', '粘贴 Make 蓝图、n8n 工作流或 n8n 批量导出'));
+      sampleBlockers.setAttribute('aria-label', t('Upgrade blockers in the synthetic sample', '合成样例中的升级阻断'));
       context.textContent = describeContext();
       if (currentReport) render(currentReport);
       else summary.textContent = describeSummary();
@@ -676,7 +699,9 @@
       copyState.textContent = t('Printable report prepared for download.', '可打印报告已准备下载。');
     });
 
-    choosePreset(presetButtons[0]);
+    const requestedPreset = new URLSearchParams(location.search).get('preset');
+    const matchingPreset = Array.from(presetButtons).find((button) => button.dataset.preset === requestedPreset);
+    choosePreset(matchingPreset ?? presetButtons[0]);
   </script>
 </body>
 </html>

@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b6TsZ39vRMlAnBMwJWypFNYm65HcNvmyCqIfwhIJeDo='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-XMGEpwRWT5r7ZT4OISGmiBdZ/CfrUn0k22++QVDDMgQ='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none';">
   <meta name="description" content="Compare source orders with a destination table in your browser. Identify missing, duplicate, and mismatched transactions with zero uploads.">
-  <link rel="icon" href="data:,">
-  <title>Transaction Reconciliation Diff | NovaCraft Studio</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <title>Find Missing and Duplicate Orders | NovaCraft Studio</title>
   <link rel="canonical" href="https://z121245017-ai.github.io/services/reconcile-diff.html">
-  <meta property="og:title" content="Transaction Reconciliation Diff | NovaCraft Studio">
+  <meta property="og:title" content="Find Missing and Duplicate Orders | NovaCraft Studio">
   <meta property="og:description" content="Compare a source export and a destination table to find missing orders, duplicates, mismatches, and unmatched rows with zero uploads.">
   <meta property="og:url" content="https://z121245017-ai.github.io/services/reconcile-diff.html">
   <meta property="og:type" content="website">
@@ -77,6 +77,25 @@
     button:disabled { opacity: .6; cursor: not-allowed; }
     .primary { border-color: var(--accent); background: var(--accent); color: #08101a; }
     .primary:hover:not(:disabled) { background: #7dd3fc; }
+    .sample-preview {
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+    }
+    .sample-counts {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin: 8px 0 10px;
+    }
+    .sample-counts > div { min-width: 0; }
+    .sample-counts dt { color: var(--muted); font-size: 13px; line-height: 1.3; }
+    .sample-counts dd { margin: 2px 0 0; font-weight: 750; font-size: 21px; line-height: 1.2; }
+    .sample-links { margin-top: 12px; }
+    .form-controls { margin-top: 10px; }
+    .form-controls summary { font-size: 14px; }
+    .form-controls[open] .field-grid { margin-top: 6px; }
     .input-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
     .panel, .bucket, .pilot { border: 1px solid var(--border); border-radius: 10px; padding: 16px; background: var(--surface); }
     .panel { min-width: 0; }
@@ -213,12 +232,26 @@
 
     <main>
       <div class="intro">
-        <h1>Transaction Reconciliation Diff</h1>
-        <p>Compare a source export with the table it feeds. Find missing orders, duplicate rows, mismatched values, and entries without a source. Files stay in this tab.</p>
+        <h1>Find missing and duplicate orders</h1>
+        <p>Compare a sales export with its destination table to see which records differ. Your files stay in this browser.</p>
       </div>
 
-      <fieldset>
-        <legend>Try synthetic data</legend>
+      <section class="sample-preview" id="shopify-sample" aria-labelledby="shopify-sample-title" hidden>
+        <h2 id="shopify-sample-title">Synthetic sample: Shopify → Sheets</h2>
+        <dl class="sample-counts">
+          <div><dt>Missing orders</dt><dd id="sample-missing"></dd></div>
+          <div><dt>Duplicate IDs</dt><dd id="sample-duplicates"></dd></div>
+          <div><dt>Mismatches</dt><dd id="sample-drift"></dd></div>
+        </dl>
+        <p class="hint" id="sample-evidence"></p>
+        <div class="actions sample-links">
+          <button type="button" class="primary" id="download-sample-backfill">Download missing-backfill.csv</button>
+          <a href="#compare-exports">Compare your exports</a>
+        </div>
+      </section>
+
+      <fieldset class="section">
+        <legend>Load a synthetic example into the inputs</legend>
         <div class="actions">
           <button type="button" data-preset="shopify" aria-pressed="false">Shopify → Sheets</button>
           <button type="button" data-preset="stripe" aria-pressed="false">Stripe → QuickBooks</button>
@@ -227,7 +260,7 @@
         </div>
       </fieldset>
 
-      <div class="section input-grid" aria-label="Exports to compare">
+      <div class="section input-grid" id="compare-exports" aria-label="Exports to compare">
         <section class="panel" aria-labelledby="source-heading">
           <h2 id="source-heading">Source of Truth A</h2>
           <p>Use the original sales or payments export.</p>
@@ -248,37 +281,42 @@
             <button type="button" id="source-apply-profile" hidden>Use source suggestions</button>
           </aside>
           <div class="field-grid">
-            <label>Format
-              <select id="source-format">
-                <option value="auto">Auto-detect</option>
-                <option value="csv">CSV</option>
-                <option value="json">JSON</option>
-                <option value="jsonl">JSONL</option>
-              </select>
-            </label>
-            <label>Minor-unit scale
-              <input type="number" id="source-scale" value="0" min="0" max="18" step="1" aria-describedby="mapping-hint">
-            </label>
-            <label>Order or sale ID
+            <label class="field-wide">Order or sale ID
               <select id="source-id" disabled><option value="">Select a column</option></select>
             </label>
-            <label>Amount
-              <select id="source-amount" disabled><option value="">Do not compare</option></select>
-            </label>
-            <label>Currency
-              <select id="source-currency" disabled><option value="">Do not compare</option></select>
-            </label>
-            <label>Refund or status
-              <select id="source-refund" disabled><option value="">Do not compare</option></select>
-            </label>
-            <label class="field-wide">CSV amount format
-              <select id="source-amount-format" aria-describedby="amount-format-hint">
-                <option value="auto">Auto (strict)</option>
-                <option value="dot_decimal">Dot decimal (1,234.56)</option>
-                <option value="comma_decimal">Comma decimal (1.234,56)</option>
-              </select>
-            </label>
           </div>
+          <details class="form-controls">
+            <summary>Advanced column and format options</summary>
+            <div class="field-grid">
+              <label>Format
+                <select id="source-format">
+                  <option value="auto">Auto-detect</option>
+                  <option value="csv">CSV</option>
+                  <option value="json">JSON</option>
+                  <option value="jsonl">JSONL</option>
+                </select>
+              </label>
+              <label>Minor-unit scale
+                <input type="number" id="source-scale" value="0" min="0" max="18" step="1" aria-describedby="mapping-hint">
+              </label>
+              <label>Amount
+                <select id="source-amount" disabled><option value="">Do not compare</option></select>
+              </label>
+              <label>Currency
+                <select id="source-currency" disabled><option value="">Do not compare</option></select>
+              </label>
+              <label>Refund or status
+                <select id="source-refund" disabled><option value="">Do not compare</option></select>
+              </label>
+              <label class="field-wide">CSV amount format
+                <select id="source-amount-format" aria-describedby="amount-format-hint">
+                  <option value="auto">Auto (strict)</option>
+                  <option value="dot_decimal">Dot decimal (1,234.56)</option>
+                  <option value="comma_decimal">Comma decimal (1.234,56)</option>
+                </select>
+              </label>
+            </div>
+          </details>
           <p class="status" id="source-status" role="status">Maximum 2 MiB.</p>
         </section>
 
@@ -302,37 +340,42 @@
             <button type="button" id="table-apply-profile" hidden>Use destination suggestions</button>
           </aside>
           <div class="field-grid">
-            <label>Format
-              <select id="table-format">
-                <option value="auto">Auto-detect</option>
-                <option value="csv">CSV</option>
-                <option value="json">JSON</option>
-                <option value="jsonl">JSONL</option>
-              </select>
-            </label>
-            <label>Minor-unit scale
-              <input type="number" id="table-scale" value="0" min="0" max="18" step="1" aria-describedby="mapping-hint">
-            </label>
-            <label>Order or sale ID
+            <label class="field-wide">Order or sale ID
               <select id="table-id" disabled><option value="">Select a column</option></select>
             </label>
-            <label>Amount
-              <select id="table-amount" disabled><option value="">Do not compare</option></select>
-            </label>
-            <label>Currency
-              <select id="table-currency" disabled><option value="">Do not compare</option></select>
-            </label>
-            <label>Refund or status
-              <select id="table-refund" disabled><option value="">Do not compare</option></select>
-            </label>
-            <label class="field-wide">CSV amount format
-              <select id="table-amount-format" aria-describedby="amount-format-hint">
-                <option value="auto">Auto (strict)</option>
-                <option value="dot_decimal">Dot decimal (1,234.56)</option>
-                <option value="comma_decimal">Comma decimal (1.234,56)</option>
-              </select>
-            </label>
           </div>
+          <details class="form-controls">
+            <summary>Advanced column and format options</summary>
+            <div class="field-grid">
+              <label>Format
+                <select id="table-format">
+                  <option value="auto">Auto-detect</option>
+                  <option value="csv">CSV</option>
+                  <option value="json">JSON</option>
+                  <option value="jsonl">JSONL</option>
+                </select>
+              </label>
+              <label>Minor-unit scale
+                <input type="number" id="table-scale" value="0" min="0" max="18" step="1" aria-describedby="mapping-hint">
+              </label>
+              <label>Amount
+                <select id="table-amount" disabled><option value="">Do not compare</option></select>
+              </label>
+              <label>Currency
+                <select id="table-currency" disabled><option value="">Do not compare</option></select>
+              </label>
+              <label>Refund or status
+                <select id="table-refund" disabled><option value="">Do not compare</option></select>
+              </label>
+              <label class="field-wide">CSV amount format
+                <select id="table-amount-format" aria-describedby="amount-format-hint">
+                  <option value="auto">Auto (strict)</option>
+                  <option value="dot_decimal">Dot decimal (1,234.56)</option>
+                  <option value="comma_decimal">Comma decimal (1.234,56)</option>
+                </select>
+              </label>
+            </div>
+          </details>
           <p class="status" id="table-status" role="status">Maximum 2 MiB.</p>
         </section>
       </div>
@@ -988,16 +1031,41 @@
       showFeedback('Printable report prepared for download.');
     });
 
-    downloadButton.addEventListener('click', () => {
-      if (!result) return;
-      const url = URL.createObjectURL(new Blob([buildBackfillCsv(result)], { type: 'text/csv;charset=utf-8' }));
+    function downloadBackfill(comparison, filename) {
+      const url = URL.createObjectURL(new Blob([buildBackfillCsv(comparison)], { type: 'text/csv;charset=utf-8' }));
       const link = document.createElement('a');
       link.href = url;
-      link.download = 'missing-backfill.csv';
+      link.download = filename;
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    downloadButton.addEventListener('click', () => {
+      if (!result) return;
+      downloadBackfill(result, 'missing-backfill.csv');
       showFeedback('Missing transactions prepared for download.');
     });
+
+    const shopifySample = PRESETS.shopify;
+    const sampleResult = reconcile(
+      parseExport(shopifySample.sourceText, shopifySample.sourceFormat),
+      parseExport(shopifySample.tableText, shopifySample.tableFormat),
+      shopifySample.mapping,
+    );
+    const sampleBuckets = sampleResult.buckets;
+    byId('sample-missing').textContent = sampleBuckets.MISSING_IN_TABLE.length;
+    byId('sample-duplicates').textContent = sampleBuckets.DUPLICATE_IN_TABLE.length;
+    byId('sample-drift').textContent = sampleBuckets.VALUE_OR_REFUND_DRIFT.length;
+    const amountMismatches = sampleBuckets.VALUE_OR_REFUND_DRIFT.filter(({ fields: changed }) => changed.includes('amount')).length;
+    const missingIDs = sampleBuckets.MISSING_IN_TABLE.map(({ id }) => id);
+    const refundIDs = sampleBuckets.VALUE_OR_REFUND_DRIFT.filter(({ fields: changed }) =>
+      changed.includes('refund')).map(({ id }) => id);
+    byId('sample-evidence').textContent = 'Backfill includes ' + missingIDs.join(' and ') +
+      '. Refund status differs on ' + refundIDs.join(' and ') + '. Amount mismatches: ' + amountMismatches + '.';
+    byId('download-sample-backfill').addEventListener('click', () => {
+      downloadBackfill(sampleResult, 'synthetic-missing-backfill.csv');
+    });
+    byId('shopify-sample').hidden = false;
   </script>
 </body>
 </html>

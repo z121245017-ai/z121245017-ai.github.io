@@ -231,7 +231,7 @@ a:hover {
 }
 
 .workbench-suite {
-  margin-top: 24px;
+  margin-top: 14px;
   padding: clamp(14px, 3vw, 24px);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
@@ -255,6 +255,10 @@ a:hover {
 .workbench-suite p {
   margin: 0;
   color: var(--ink-secondary);
+}
+
+.workbench-suite .upgrade-example {
+  margin-top: 12px;
 }
 
 .workbench-pilot {
@@ -315,39 +319,7 @@ a:hover {
 
 /* Hero */
 .hero-pilots {
-  padding: 28px 0 22px;
-}
-
-.hero-badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 12px;
-}
-
-.pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  font-weight: 600;
-  border: 1px solid var(--border-hairline);
-  background: var(--bg-surface);
-  color: var(--ink-secondary);
-}
-
-.pill-pass {
-  background: var(--pass-bg);
-  border-color: var(--pass-border);
-  color: var(--pass-fg);
-}
-
-.pill-accent {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-  color: var(--accent);
+  padding: 26px 0 10px;
 }
 
 .hero-pilots h1 {
@@ -365,33 +337,47 @@ a:hover {
   max-width: 860px;
 }
 
-/* Trust & Terms Bar */
-.terms-strip {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 16px;
+.contact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
-.term-card {
-  background: var(--bg-surface);
-  border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-sm);
-  padding: 12px 14px;
-  min-width: 0;
+.contact-actions .btn {
+  min-height: 44px;
 }
 
-.term-val {
-  font-family: var(--font-mono);
-  font-weight: 700;
-  font-size: 15px;
+.contact-note,
+.contact-status,
+.public-issue {
+  margin: 9px 0 0;
+  font-size: 13px;
+  color: var(--ink-secondary);
+}
+
+.contact-status:empty {
+  margin: 0;
+}
+
+.copy-fallback {
+  width: 100%;
+  min-height: 70px;
+  margin-top: 6px;
   color: var(--ink-primary);
-  margin-bottom: 3px;
+  font: inherit;
 }
 
-.term-lbl {
-  font-size: 12.5px;
-  color: var(--ink-muted);
+.legacy-pilots {
+  margin-top: 26px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.legacy-pilots > summary {
+  width: fit-content;
+  padding: 10px 0;
+  font-weight: 650;
+  cursor: pointer;
 }
 
 /* Section Headers */
@@ -904,10 +890,8 @@ a:hover {
   gap: 10px;
 }
 
-.intake-patrol-note {
-  margin: 10px 0 0;
-  font-size: 12px;
-  color: var(--ink-muted);
+.public-issue span {
+  display: block;
 }
 
 /* Footer */
@@ -932,10 +916,6 @@ a:hover {
 
 /* Mobile & Tablet Breakpoints (390x844 safe) */
 @media (max-width: 960px) {
-  .terms-strip {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .pilots-grid,
   .builder-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -947,7 +927,6 @@ a:hover {
     padding: 0 14px 48px;
   }
 
-  .terms-strip,
   .boundary-cols,
   .submit-actions-grid {
     grid-template-columns: minmax(0, 1fr);

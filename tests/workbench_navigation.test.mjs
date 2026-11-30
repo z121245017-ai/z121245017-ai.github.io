@@ -17,8 +17,10 @@ test('the service index and all five workbench pages link forward and backward i
   const index = readFileSync(serviceUrl('index.html'), 'utf8');
   const suite = index.match(/<section class="workbench-suite"[^>]*>([\s\S]*?)<\/section>/);
   assert.ok(suite, 'the services homepage has a dedicated suite');
-  assert.deepEqual([...suite[1].matchAll(/<a[^>]*\bhref="\.\/([^"]+)"/g)].map(([, link]) => link),
-    [steps.at(-1), ...steps.slice(0, -1)]);
+  const suiteLinks = [...suite[1].matchAll(/<a[^>]*\bhref="\.\/([^"]+)"/g)].map(([, link]) => link);
+  const migration = 'blueprint-auditor.html?preset=n8n-legacy-bundle';
+  assert.deepEqual(suiteLinks.filter((link) => link !== migration), [steps.at(-1), ...steps.slice(0, -1)]);
+  assert.ok(index.includes('href="./' + migration + '"'), 'the migration entry selects the approved preset');
   for (const name of steps) {
     const page = readFileSync(serviceUrl(name), 'utf8');
     const nav = page.match(/<nav[^>]*class="[^"]*\bworkbench-steps\b[^"]*"[^>]*>([\s\S]*?)<\/nav>/);
@@ -44,4 +46,24 @@ test('shared navigation keeps the private tools on their original no-connect pol
     assert.ok(script, name + ' has its local runner');
     assert.ok(policy.includes("'sha256-" + createHash('sha256').update(script).digest('base64') + "'"), name);
   }
+});
+
+test('the $59 pilot puts the sample and private actions before the technical details', () => {
+  const page = readFileSync(serviceUrl('workflow-acceptance.html'), 'utf8');
+  const pilot = page.match(/<section class="pilot-hero"[\s\S]+?<\/section>/)?.[0];
+  assert.match(pilot, /Missing or duplicate orders in Airtable or Google Sheets\?/);
+  assert.match(pilot, /Synthetic sample[\s\S]*EVENT-102[\s\S]*EVENT-101[\s\S]*REFUND-101/);
+  assert.match(pilot, /href="#pilot-inquiry">Ask about my workflow/);
+  assert.match(pilot, /href="#sample-report">See a sample report/);
+  assert.ok(page.indexOf('id="pilot-inquiry"') < page.indexOf('id="sample-report"'));
+  assert.match(page, /href="mailto:[^"]+\bbody=/);
+  assert.match(page, /data-copy-pilot="address"/);
+  assert.match(page, /data-copy-pilot="inquiry"/);
+  assert.match(page, /id="pilot-copy-fallback"[^>]*readonly hidden/);
+  const policy = page.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)?.[1];
+  const script = page.match(/<script>([\s\S]*?)<\/script>/)?.[1];
+  assert.ok(script);
+  assert.match(policy, /connect-src 'none'/);
+  assert.ok(policy.includes("script-src 'sha256-" + createHash('sha256').update(script).digest('base64') + "'"));
+  assert.doesNotMatch(policy, /script-src[^;]*unsafe-/);
 });

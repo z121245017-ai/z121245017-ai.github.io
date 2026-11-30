@@ -53,10 +53,15 @@ test('the HTML permits only the hashed runner and same-origin code, with network
   assert.ok(policy.includes("connect-src 'none';"));
   assert.ok(policy.includes("default-src 'none';"));
   assert.ok(policy.includes("form-action 'none';"));
+  assert.match(policy, /img-src 'self';/);
+  assert.match(page, /<link rel="icon" type="image\/svg\+xml" href="\.\.\/assets\/favicon\.svg">/);
   assert.match(moduleSource, /from '\.\/blueprint_auditor_core\.mjs'/);
   assert.doesNotMatch(moduleSource, /\b(?:innerHTML|outerHTML|insertAdjacentHTML|fetch|XMLHttpRequest|WebSocket|sendBeacon)\b/);
   const canonical = '<link rel="canonical" href="https://z121245017-ai.github.io/services/blueprint-auditor.html">';
-  assert.doesNotMatch(page.replace(canonical, ''), /\s(?:src|href)=["'](?:https?:)?\/\//i);
+  const support = 'href="https://support.n8n.io/article/how-do-i-prepare-for-n-8-n-3-0" target="_blank" rel="noopener noreferrer"';
+  assert.ok(page.includes(support));
+  assert.match(page, /n8n 1\.x support ends December 31, 2026/);
+  assert.doesNotMatch(page.replace(canonical, '').replace(support, ''), /\s(?:src|href)=["'](?:https?:)?\/\//i);
 });
 
 test('malformed JSON and over-limit byte input fail without echoing their contents', () => {
@@ -69,7 +74,7 @@ test('malformed JSON and over-limit byte input fail without echoing their conten
 });
 
 // Execute the page runner with a minimal DOM to test input routing and result state.
-function mountPage(clipboard) {
+function mountPage(clipboard, search = '') {
   function element() {
     const actions = {};
     return {
@@ -99,11 +104,35 @@ function mountPage(clipboard) {
     addEventListener() {},
   };
   runInNewContext(moduleSource.replace(/^    import [^\n]+\n/gm, ''), {
-    document, navigator: { clipboard }, setTimeout, clearTimeout,
+    document, navigator: { clipboard }, location: { search }, URLSearchParams, setTimeout, clearTimeout,
     AuditInputError, MAX_INPUT_BYTES, auditWorkflow, renderMarkdown, renderBlueprintPrintReport,
   });
   return { elements, buttons, document };
 }
+
+test('upgrade deep links load a known synthetic preset and surface its blockers before the input', () => {
+  const { elements } = mountPage({}, '?preset=n8n-legacy-bundle');
+  assert.match(elements.get('run-context').textContent, /^Synthetic sample/);
+  assert.equal(elements.get('sample-findings').hidden, false);
+  assert.match(elements.get('summary').textContent, /2 workflows.*upgrade blockers/);
+  assert.equal(elements.get('sample-blockers').children.length, auditWorkflow(presets[batchPreset]).upgrade.summary.blockers);
+  assert.match(JSON.stringify(elements.get('sample-blockers').children), /v2\.0/);
+  assert.match(JSON.stringify(elements.get('sample-blockers').children), /v3\.0/);
+  assert.ok(page.indexOf('id="results"') < page.indexOf('id="audit-input"'));
+  elements.get('blueprint-input').value = presets[batchPreset];
+  elements.get('run-audit').actions.click();
+  assert.equal(elements.get('run-context').textContent, 'Pasted JSON');
+  assert.equal(elements.get('sample-findings').hidden, true);
+  assert.equal(elements.get('sample-blockers').children.length, 0);
+  assert.equal(elements.get('upgrade-results').hidden, false);
+});
+
+test('unknown preset queries fall back to the default sample without echoing query text', () => {
+  const { elements } = mountPage({}, '?preset=%3Cimg%3E');
+  assert.equal(elements.get('run-context').textContent, 'Synthetic sample · make-risky');
+  assert.match(elements.get('summary').textContent, /^Make/);
+  assert.equal(elements.get('sample-findings').hidden, true);
+});
 
 test('credential and markup in node text never enter result rows or copied Markdown', async () => {
   let copied;
