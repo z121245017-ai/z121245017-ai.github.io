@@ -20,6 +20,7 @@ test('each synthetic preset proves its intended gaps and verifies duplicate row 
     shopify: [2, 1, 1, 1],
     stripe: [1, 1, 1, 0],
     gumroad: [1, 0, 2, 0],
+    paypal: [1, 0, 1, 0],
   };
   for (const [key, preset] of Object.entries(PRESETS)) {
     const { buckets, status } = runPreset(preset);
@@ -47,6 +48,93 @@ test('JSON integers and decimals compare exactly after minor units are converted
     source: { ...fields, amount_scale: 2 }, table: fields,
   }).buckets.VALUE_OR_REFUND_DRIFT;
   assert.deepEqual(drift.map(({ id, fields: changes }) => [id, changes]), [['1861928374659182593', ['amount']]]);
+});
+
+function monetaryComparison(value, expectedAmount, { format, currency = 'USD', scale = 0 } = {}) {
+  return compare(
+    header + 'SYN-FIN,"' + value.replaceAll('"', '""') + '",' + currency + ',false',
+    header + 'SYN-FIN,' + expectedAmount + ',' + currency + ',false',
+    { source: { ...fields, amount_format: format, amount_scale: scale }, table: fields },
+  );
+}
+
+test('accounting affixes and explicit separator styles preserve exact units', () => {
+  const examples = [
+    ['($19.99)', '-19.99'],
+    ['(19.99)', '-19.99'],
+    ['$1,234.56', '1234.56'],
+    ['USD 1,234.56', '1234.56'],
+    ['1,234.56 usd', '1234.56'],
+    [' -£45.00 ', '-45', { currency: 'GBP' }],
+    ['£-45.00', '-45', { currency: 'GBP' }],
+    ['4.50$', '4.5', { currency: 'CAD' }],
+    ['+ € 1,20', '1.2', { currency: 'EUR', format: 'comma_decimal' }],
+    ['1,234', '1234', { format: 'dot_decimal' }],
+    ['1,234', '1.234', { format: 'comma_decimal' }],
+    ['1.234,56 EUR', '1234.56', { currency: 'EUR', format: 'comma_decimal' }],
+    ['1,234,567', '1234567'],
+    ['-1e-3', '-0.001', { format: 'comma_decimal' }],
+    ['(1,234.56)', '-12.3456', { scale: 2 }],
+    ['USD 9,007,199,254,740,993.0001', '9007199254740993.0001'],
+  ];
+  for (const [value, expected, options] of examples) {
+    const result = monetaryComparison(value, expected, options);
+    assert.equal(result.dimensions.amount, 'COMPARED', value);
+    assert.deepEqual(result.buckets.VALUE_OR_REFUND_DRIFT, [], value);
+  }
+});
+
+test('amount comparison blocks ambiguous separators and conflicting currency codes', () => {
+  const errors = [
+    ['1,234'], ['19,99'], ['1,23.45'], ['1.234,56'], ['$1,234'],
+    ['EUR 1.50'], ['€1.00'], ['1.00 ₹'], ['USD 1,23.45'], ['(-1.00)'], ['-$-1.00'], ['$1.00 USD'],
+    ['1.23.456,00', { format: 'comma_decimal' }], ['19,99', { format: 'dot_decimal' }],
+  ];
+  for (const [value, options] of errors) {
+    const result = monetaryComparison(value, '0', options);
+    assert.equal(result.dimensions.amount, 'BLOCKED', value);
+    assert.deepEqual(result.buckets.VALUE_OR_REFUND_DRIFT, []);
+  }
+  assert.throws(() => monetaryComparison('123', '123', { format: 'guess' }), /Choose auto/);
+  const json = '[{"id":"SYN-FIN","amount":1.234,"currency":"USD","refund":false}]';
+  assert.throws(() => compare(json, header + 'SYN-FIN,1.234,USD,false', {
+    source: { ...fields, amount_format: 'comma_decimal' }, table: fields,
+  }), /only to CSV/);
+  assert.equal(compare(json, header + 'SYN-FIN,1.234,USD,false').buckets.VALUE_OR_REFUND_DRIFT.length, 0);
+});
+
+test('PayPal gross versus destination amount retains drift and cites only exact fee evidence', () => {
+  const result = runPreset(PRESETS.paypal);
+  assert.equal(result.status, 'COMPARED');
+  assert.deepEqual(result.buckets.MISSING_IN_TABLE.map(({ id, amount }) => [id, amount]), [['SYN-PP-03', '45']]);
+  assert.deepEqual(result.buckets.VALUE_OR_REFUND_DRIFT.map(({ id, fields: changed }) => [id, changed]), [['SYN-PP-01', ['amount']]]);
+  assert.deepEqual(result.amountBasis, {
+    source: 'gross', table: 'unspecified',
+    feeMatches: [{ id: 'SYN-PP-01', sourceRow: 2, tableRow: 2, side: 'source' }],
+  });
+  assert.match(renderMarkdown(result), /Gross \+ signed Fee = Net/);
+  for (const preset of [
+    { ...PRESETS.paypal, sourceText: PRESETS.paypal.sourceText.replace('($34.56)', '($34.55)') },
+    { ...PRESETS.paypal, tableText: PRESETS.paypal.tableText.replace('USD,false', 'EUR,false') },
+  ]) {
+    const changed = runPreset(preset);
+    assert.equal(changed.amountBasis.source, 'gross');
+    assert.deepEqual(changed.amountBasis.feeMatches, []);
+  }
+});
+
+test('amount basis respects literal CSV and escaped JSON column names', () => {
+  const table = header + 'SYN-1,8,USD,false';
+  const variants = [
+    ['id,Invoice.Gross,currency,refund\nSYN-1,9,USD,false', 'Invoice.Gross', false],
+    ['[{"id":"SYN-1","Invoice.Gross":9,"currency":"USD","refund":false}]', 'Invoice\\.Gross', false],
+    ['[{"id":"SYN-1","Invoice":{"Gross":9},"currency":"USD","refund":false}]', 'Invoice.Gross', true],
+  ];
+  for (const [source, amount, recognized] of variants) {
+    const diff = compare(source, table, { source: { ...fields, amount }, table: fields });
+    assert.equal(diff.buckets.VALUE_OR_REFUND_DRIFT.length, 1);
+    assert.equal(diff.amountBasis?.source === 'gross', recognized);
+  }
 });
 
 test('duplicate groups keep physical CSV lines and extra totals by currency, including drift on later lines', () => {
@@ -139,5 +227,6 @@ test('page has a matching module hash, disallows network requests and uses text-
   assert.doesNotMatch(csp, /script-src[^;]*unsafe-/);
   assert.match(source, /\.textContent/);
   assert.doesNotMatch(source, /\b(?:innerHTML|outerHTML|insertAdjacentHTML|fetch|XMLHttpRequest|WebSocket|sendBeacon)\b/);
-  assert.doesNotMatch(page, /\s(?:src|href)="https?:\/\//i);
+  const canonical = '<link rel="canonical" href="https://z121245017-ai.github.io/services/reconcile-diff.html">';
+  assert.doesNotMatch(page.replace(canonical, ''), /\s(?:src|href)=["'](?:https?:)?\/\//i);
 });

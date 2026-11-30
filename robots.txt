@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://z121245017-ai.github.io/sitemap.xml

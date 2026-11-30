@@ -109,7 +109,8 @@ test('strict CSP allows only the hashed runner, local core and text-safe output'
   assert.ok(policy.includes("connect-src 'none';"));
   assert.ok(policy.includes("default-src 'none';"));
   assert.doesNotMatch(moduleSource, /\b(?:innerHTML|outerHTML|insertAdjacentHTML|fetch|XMLHttpRequest|WebSocket|sendBeacon)\b/);
-  assert.doesNotMatch(page, /\s(?:src|href)="https?:\/\//i);
+  const canonical = '<link rel="canonical" href="https://z121245017-ai.github.io/services/export-redactor.html">';
+  assert.doesNotMatch(page.replace(canonical, ''), /\s(?:src|href)=["'](?:https?:)?\/\//i);
   assert.match(moduleSource, /output\.value = result\.text/);
 });
 

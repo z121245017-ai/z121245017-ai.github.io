@@ -5,6 +5,13 @@ const MAX_DEPTH = 64;
 const COMPARISONS = ['amount', 'currency', 'refund'];
 const FIELDS = ['id', ...COMPARISONS];
 const FORMATS = new Set(['auto', 'csv', 'json', 'jsonl']);
+const AMOUNT_FORMATS = new Set(['auto', 'dot_decimal', 'comma_decimal']);
+const SINGLE_CURRENCY_SYMBOLS = new Map([['€', 'EUR'], ['₹', 'INR']]);
+const AMOUNT_BASES = new Map([
+  ['gross', 'gross'], ['grossamount', 'gross'],
+  ['net', 'net'], ['netamount', 'net'],
+  ['fee', 'fee'], ['fees', 'fee'], ['feeamount', 'fee'],
+]);
 const WRAPPER_KEYS = new Set(['rows', 'records', 'data', 'orders', 'sales', 'payments', 'transactions', 'results', 'items']);
 const REFUND_STATUSES = new Map([
   ['true', 'refunded'], ['1', 'refunded'], ['refunded', 'refunded'], ['fully_refunded', 'refunded'],
@@ -172,18 +179,22 @@ export function parseExport(text, format = 'auto') {
   }
   const content = text.replace(/^\uFEFF/, '');
   const first = content.trimStart()[0];
-  if (!first) return { rows: [], columns: [] };
-  if (format === 'csv' || (format === 'auto' && first !== '{' && first !== '[')) return parseCsv(content);
-  if (format === 'jsonl') return parseJsonLines(content);
+  if (!first) return { rows: [], columns: [], format: format === 'auto' ? 'csv' : format };
+  if (format === 'csv' || (format === 'auto' && first !== '{' && first !== '[')) {
+    return { ...parseCsv(content), format: 'csv' };
+  }
+  if (format === 'jsonl') return { ...parseJsonLines(content), format: 'jsonl' };
   let document;
   try {
     document = parseJsonAst(content);
   } catch (error) {
     if (error instanceof ExportInputError) throw error;
-    if (format === 'auto' && first === '{' && /[\r\n]/.test(content)) return parseJsonLines(content);
+    if (format === 'auto' && first === '{' && /[\r\n]/.test(content)) {
+      return { ...parseJsonLines(content), format: 'jsonl' };
+    }
     throw new ExportInputError('Invalid JSON. Check the export and try again.');
   }
-  return parseJsonDocument(document);
+  return { ...parseJsonDocument(document), format: 'json' };
 }
 
 function decimalFromText(text, unitScale = 0) {
@@ -216,12 +227,56 @@ function addDecimals(first, second) {
   };
 }
 
-function normalize(value, field, scale) {
+function decimalEntry(text, format) {
+  if (format === 'comma_decimal') {
+    if (/^\d+(?:[eE][+-]?\d{1,3})?$/.test(text)) return text;
+    if (/^(?:\d+(?:,\d+)?|,\d+|\d{1,3}(?:\.\d{3})+(?:,\d+)?)$/.test(text)) {
+      return text.replaceAll('.', '').replace(',', '.');
+    }
+    return null;
+  }
+  if (!text.includes(',')) return text;
+  if (!/^\d{1,3}(?:,\d{3})+(?:\.\d+)?$/.test(text)) return null;
+  // One comma and no dot could be the decimal separator. Only remove it
+  // when the caller explicitly selects dot decimals.
+  if (format === 'auto' && !text.includes('.') && text.indexOf(',') === text.lastIndexOf(',')) return null;
+  return text.replaceAll(',', '');
+}
+
+function normalizeAmount(value, { scale, amountFormat }, currency) {
+  if (typeof value !== 'string') return null;
+  let text = value.trim();
+  const accounting = text.startsWith('(') && text.endsWith(')');
+  if (accounting) text = text.slice(1, -1).trim();
+  let sign = '';
+  if (/^[+-]/.test(text)) {
+    if (accounting) return null;
+    sign = text[0];
+    text = text.slice(1).trimStart();
+  }
+  const prefix = /^(?:([A-Za-z]{3})\s+|([$€£¥₹₩])\s*)/.exec(text);
+  const suffix = prefix ? null : /(?:\s+([A-Za-z]{3})|\s*([$€£¥₹₩]))$/.exec(text);
+  const marker = prefix ?? suffix;
+  const code = marker?.[1]?.toUpperCase() ?? SINGLE_CURRENCY_SYMBOLS.get(marker?.[2]);
+  if (code && currency && code !== currency) return null;
+  if (prefix) text = text.slice(prefix[0].length);
+  if (suffix) text = text.slice(0, -suffix[0].length);
+  if (prefix && /^[+-]/.test(text)) {
+    if (sign || accounting) return null;
+    sign = text[0];
+    text = text.slice(1).trimStart();
+  }
+  // Any sign still inside the token is invalid except an exponent sign.
+  if (/^[+-]/.test(text)) return null;
+  const valueText = decimalEntry(text, amountFormat);
+  return valueText === null ? null : decimalFromText((accounting ? '-' : sign) + valueText, scale);
+}
+
+function normalize(value, field) {
   if (value === null || value === undefined) return null;
   if (field === 'id') {
     return typeof value === 'string' && value.trim() && !/[\p{Cc}\p{Cf}]/u.test(value) ? value : null;
   }
-  if (field === 'amount') return typeof value === 'string' ? decimalFromText(value.trim(), scale) : null;
   if (field === 'currency') {
     const currency = typeof value === 'string' ? value.trim().toUpperCase() : '';
     return /^[A-Z][A-Z0-9]{2,7}$/.test(currency) ? currency : null;
@@ -242,7 +297,11 @@ function readMapping(mapping) {
   if (Object.values(fields).some((value) => value !== null && (typeof value !== 'string' || !value))) {
     throw new ExportInputError('Mapped columns must be nonempty column names or null.');
   }
-  return { fields, scale };
+  const amountFormat = mapping?.amount_format ?? 'auto';
+  if (!AMOUNT_FORMATS.has(amountFormat)) {
+    throw new ExportInputError('Choose auto, dot_decimal, or comma_decimal for the amount format.');
+  }
+  return { fields, scale, amountFormat };
 }
 
 function collectRecords(input, mapping, side, issues) {
@@ -261,10 +320,11 @@ function collectRecords(input, mapping, side, issues) {
   }
   for (const { row, cells } of input.rows) {
     const record = { row };
+    const currency = normalize(cells.get(mapping.fields.currency), 'currency');
     for (const field of FIELDS) {
       const column = mapping.fields[field];
       const raw = column === null ? null : cells.get(column);
-      const value = normalize(raw, field, mapping.scale);
+      const value = field === 'amount' ? normalizeAmount(raw, mapping, currency) : normalize(raw, field);
       record[field] = field === 'amount' && value !== null ? decimalToText(value) : value;
       if (field === 'amount' && value !== null) amounts.set(record, value);
       if (column !== null && value === null && !unavailable.has(field)) {
@@ -292,9 +352,61 @@ function summarizeAmounts(records, amounts) {
   return [...totals.keys()].sort().map((currency) => ({ currency, amount: decimalToText(totals.get(currency)) }));
 }
 
+function amountBasis(column, format) {
+  const leaf = format === 'csv' ? column : column.replace(/\\[\\.]/g, '_').split('.').at(-1);
+  const label = leaf.toLowerCase().replace(/[^a-z0-9]/g, '');
+  return AMOUNT_BASES.get(label) ?? 'unspecified';
+}
+
+function feeMatches(input, mapping, basis, otherBasis, side, drift) {
+  const opposite = { gross: 'net', net: 'gross' }[basis];
+  if (!opposite || (otherBasis !== opposite && otherBasis !== 'unspecified')) return [];
+  const columns = {};
+  for (const name of ['gross', 'fee', 'net']) {
+    const candidates = input.columns.filter((column) => amountBasis(column, input.format) === name);
+    if (candidates.length !== 1) return [];
+    [columns[name]] = candidates;
+  }
+  if (columns[basis] !== mapping.fields.amount) return [];
+  const cellsByRow = new Map(input.rows.map(({ row, cells }) => [row, cells]));
+  const matches = [];
+  for (const { id, source, table, fields } of drift) {
+    if (!fields.includes('amount') || !source.currency || source.currency !== table.currency) continue;
+    const own = side === 'source' ? source : table;
+    const other = side === 'source' ? table : source;
+    const cells = cellsByRow.get(own.row);
+    const gross = normalizeAmount(cells.get(columns.gross), mapping, own.currency);
+    const fee = normalizeAmount(cells.get(columns.fee), mapping, own.currency);
+    const net = normalizeAmount(cells.get(columns.net), mapping, own.currency);
+    if (!gross || !fee || !net || decimalToText(addDecimals(gross, fee)) !== decimalToText(net)) continue;
+    if (other.amount !== decimalToText(opposite === 'gross' ? gross : net)) continue;
+    matches.push({ id, sourceRow: source.row, tableRow: table.row, side });
+  }
+  return matches;
+}
+
+function compareAmountBases(source, table, sourceMapping, tableMapping, drift) {
+  if (!sourceMapping.fields.amount || !tableMapping.fields.amount) return null;
+  const sourceBasis = amountBasis(sourceMapping.fields.amount, source.format);
+  const tableBasis = amountBasis(tableMapping.fields.amount, table.format);
+  if (sourceBasis === tableBasis) return null;
+  return {
+    source: sourceBasis,
+    table: tableBasis,
+    feeMatches: [
+      ...feeMatches(source, sourceMapping, sourceBasis, tableBasis, 'source', drift),
+      ...feeMatches(table, tableMapping, tableBasis, sourceBasis, 'table', drift),
+    ],
+  };
+}
+
 export function reconcile(source, table, mapping) {
   const sourceMapping = readMapping(mapping?.source);
   const tableMapping = readMapping(mapping?.table);
+  if ((sourceMapping.amountFormat !== 'auto' && source.format !== 'csv') ||
+      (tableMapping.amountFormat !== 'auto' && table.format !== 'csv')) {
+    throw new ExportInputError('Explicit amount separator formats apply only to CSV exports.');
+  }
   const issues = [];
   const from = collectRecords(source, sourceMapping, 'source', issues);
   const to = collectRecords(table, tableMapping, 'table', issues);
@@ -355,6 +467,7 @@ export function reconcile(source, table, mapping) {
   let status = 'COMPARED';
   if (dimensions.id === 'BLOCKED') status = 'BLOCKED';
   else if (COMPARISONS.some((field) => dimensions[field] !== 'COMPARED')) status = 'PARTIAL';
+  const basis = compareAmountBases(source, table, sourceMapping, tableMapping, drift);
   return {
     status,
     dimensions,
@@ -370,6 +483,7 @@ export function reconcile(source, table, mapping) {
       duplicate: summarizeAmounts(extraRows, to.amounts),
       orphan: summarizeAmounts(orphan, to.amounts),
     },
+    ...(basis ? { amountBasis: basis } : {}),
   };
 }
 
@@ -417,6 +531,16 @@ export function renderMarkdown(result) {
     '',
     'Duplicate totals count rows after the first occurrence within each ID. Amounts without currency evidence do not enter totals.',
   ];
+  if (result.amountBasis) {
+    const { source, table, feeMatches: matches } = result.amountBasis;
+    lines.push('', '## Amount basis check', '',
+      'Source: ' + source + '. Destination: ' + table + '. Verify that both columns use the same basis before correcting any rows.');
+    for (const match of matches.slice(0, 4)) {
+      lines.push('- ' + markdownText(match.id) + ' (source row ' + match.sourceRow + ', destination row ' + match.tableRow +
+        '): consistent with ' + match.side + ' Gross + signed Fee = Net. The amount drift remains reported.');
+    }
+    if (matches.length > 4) lines.push('- ' + (matches.length - 4) + ' more fee matches in the local results.');
+  }
   function findings(label, items, describe) {
     if (!items.length) return;
     lines.push('', '## ' + label, '', ...items.slice(0, 4).map((item) => '- ' + describe(item)));
@@ -468,6 +592,16 @@ export const PRESETS = {
     mapping: {
       source: { id: 'sale_id', amount: 'price_cents', currency: 'settlement_currency', refund: 'refunded', amount_scale: 2 },
       table: { id: 'fields.Sale ID', amount: 'fields.Amount', currency: 'fields.Currency', refund: 'fields.Refunded', amount_scale: 0 },
+    },
+  },
+  paypal: {
+    sourceFormat: 'csv',
+    tableFormat: 'csv',
+    sourceText: '\uFEFFTransaction ID,Gross,Fee,Net,Currency,Refunded\nSYN-PP-01,"$1,234.56",($34.56),"USD 1,200.00",USD,false\nSYN-PP-02,($29.00),$0.00,($29.00),USD,true\nSYN-PP-03,USD 45.00,$0.00,$45.00,USD,false\n',
+    tableText: 'Transaction ID,Amount,Currency,Refunded\nSYN-PP-01,"1,200.00 USD",USD,false\nSYN-PP-02,(29.00),USD,true\n',
+    mapping: {
+      source: { id: 'Transaction ID', amount: 'Gross', currency: 'Currency', refund: 'Refunded', amount_scale: 0 },
+      table: { id: 'Transaction ID', amount: 'Amount', currency: 'Currency', refund: 'Refunded', amount_scale: 0 },
     },
   },
 };

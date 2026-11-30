@@ -39,7 +39,8 @@ test('the HTML permits only the hashed runner and same-origin code, with network
   assert.ok(policy.includes("form-action 'none';"));
   assert.match(moduleSource, /from '\.\/blueprint_auditor_core\.mjs'/);
   assert.doesNotMatch(moduleSource, /\b(?:innerHTML|outerHTML|insertAdjacentHTML|fetch|XMLHttpRequest|WebSocket|sendBeacon)\b/);
-  assert.doesNotMatch(page, /\s(?:src|href)="https?:\/\//i);
+  const canonical = '<link rel="canonical" href="https://z121245017-ai.github.io/services/blueprint-auditor.html">';
+  assert.doesNotMatch(page.replace(canonical, ''), /\s(?:src|href)=["'](?:https?:)?\/\//i);
 });
 
 test('malformed JSON and over-limit byte input fail without echoing their contents', () => {

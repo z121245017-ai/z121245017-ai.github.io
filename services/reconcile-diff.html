@@ -3,10 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-3n8sSIXRYynJH+/wXr3CCskJZOg5SECcxFLbFLNNb/8='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-4U5upSHBtcCHeC1tmNPxOF7bRqX/zSdzkZCdF/oA4Rg='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none';">
   <meta name="description" content="Compare source orders with a destination table in your browser. Identify missing, duplicate, and mismatched transactions with zero uploads.">
   <link rel="icon" href="data:,">
   <title>Transaction Reconciliation Diff | NovaCraft Studio</title>
+  <link rel="canonical" href="https://z121245017-ai.github.io/services/reconcile-diff.html">
+  <meta property="og:title" content="Transaction Reconciliation Diff | NovaCraft Studio">
+  <meta property="og:description" content="Compare a source export and a destination table to find missing orders, duplicates, mismatches, and unmatched rows with zero uploads.">
+  <meta property="og:url" content="https://z121245017-ai.github.io/services/reconcile-diff.html">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary">
   <style>
     :root {
       color-scheme: dark;
@@ -77,6 +83,7 @@
     }
     .drop-zone[data-dragging="true"] { border-color: var(--accent); background: #10263a; }
     .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px 10px; }
+    .field-wide { grid-column: 1 / -1; }
     label { display: block; min-width: 0; font-size: 14px; }
     label > :is(select, input, textarea) { display: block; margin-top: 4px; width: 100%; min-width: 0; }
     textarea {
@@ -102,6 +109,9 @@
     .metrics dd { margin: 0; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; }
     .metrics dd[data-state="BLOCKED"] { color: var(--error); }
     .metrics dd[data-state="NOT_COMPARED"] { color: var(--notice); }
+    #amount-basis-warning { margin-top: 10px; border-color: var(--notice); }
+    #amount-basis-warning h3 { color: var(--notice); }
+    #amount-basis-warning p { margin-top: 4px; }
     .bucket { margin: 10px 0 0; }
     .count { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
     .totals { margin-top: 6px; font-variant-numeric: tabular-nums; }
@@ -188,6 +198,7 @@
           <button type="button" data-preset="shopify" aria-pressed="false">Shopify → Sheets</button>
           <button type="button" data-preset="stripe" aria-pressed="false">Stripe → QuickBooks</button>
           <button type="button" data-preset="gumroad" aria-pressed="false">Gumroad → Airtable</button>
+          <button type="button" data-preset="paypal" aria-pressed="false">PayPal → QuickBooks</button>
         </div>
       </fieldset>
 
@@ -226,6 +237,13 @@
             </label>
             <label>Refund or status
               <select id="source-refund" disabled><option value="">Do not compare</option></select>
+            </label>
+            <label class="field-wide">CSV amount format
+              <select id="source-amount-format" aria-describedby="amount-format-hint">
+                <option value="auto">Auto (strict)</option>
+                <option value="dot_decimal">Dot decimal (1,234.56)</option>
+                <option value="comma_decimal">Comma decimal (1.234,56)</option>
+              </select>
             </label>
           </div>
           <p class="status" id="source-status" role="status">Maximum 2 MiB.</p>
@@ -266,12 +284,20 @@
             <label>Refund or status
               <select id="table-refund" disabled><option value="">Do not compare</option></select>
             </label>
+            <label class="field-wide">CSV amount format
+              <select id="table-amount-format" aria-describedby="amount-format-hint">
+                <option value="auto">Auto (strict)</option>
+                <option value="dot_decimal">Dot decimal (1,234.56)</option>
+                <option value="comma_decimal">Comma decimal (1.234,56)</option>
+              </select>
+            </label>
           </div>
           <p class="status" id="table-status" role="status">Maximum 2 MiB.</p>
         </section>
       </div>
 
       <p class="status" id="mapping-hint">Pick matching ID columns on both sides. Set the scale to 2 for amounts in cents, or 0 for amounts already in currency units.</p>
+      <p class="hint" id="amount-format-hint">Select the decimal separator for each CSV if Auto blocks an ambiguous amount such as 1,234. Keep Auto for JSON and JSONL. Select Gross, Net or Fee columns according to what you want to compare.</p>
       <div class="actions status">
         <button type="button" class="primary" id="run-reconcile">Compare exports</button>
         <button type="button" id="clear-inputs">Clear both</button>
@@ -290,6 +316,16 @@
 
         <div id="result-content" hidden>
           <dl id="comparison-status" class="metrics" aria-label="Comparison status by field"></dl>
+          <p class="status" id="amount-format-guidance" hidden>Review the amount issues below. For CSV, check the decimal separator and confirm any currency marker agrees with the mapped currency.</p>
+          <aside class="panel" id="amount-basis-warning" aria-labelledby="amount-basis-heading" hidden>
+            <h3 id="amount-basis-heading">Review the amount columns</h3>
+            <p class="hint" id="amount-basis-summary"></p>
+            <details id="amount-fee-matches" hidden>
+              <summary id="amount-fee-summary"></summary>
+              <p class="hint">The fee equals the amount difference in these rows. Check the selected columns before using the result. These rows remain mismatches.</p>
+              <ul id="amount-fee-rows"></ul>
+            </details>
+          </aside>
           <details id="issues" hidden>
             <summary id="issues-summary">Comparison issues</summary>
             <ul id="issues-list"></ul>
@@ -360,6 +396,7 @@
       name,
       text: byId(name + '-text'),
       format: byId(name + '-format'),
+      amountFormat: byId(name + '-amount-format'),
       scale: byId(name + '-scale'),
       file: byId(name + '-file'),
       drop: byId(name + '-drop'),
@@ -378,6 +415,7 @@
       delete resultStatus.dataset.error;
       delete resultStatus.dataset.state;
       resultContent.hidden = true;
+      byId('amount-basis-warning').hidden = true;
       feedback.hidden = true;
       copyButton.disabled = true;
       downloadButton.disabled = true;
@@ -555,6 +593,30 @@
       container.replaceChildren(table, more);
     }
 
+    function renderAmountBasis() {
+      const warning = byId('amount-basis-warning');
+      const basis = result.amountBasis;
+      const feeMatches = basis?.feeMatches ?? [];
+      const show = basis && (basis.source !== basis.table || basis.source === 'fee' || feeMatches.length > 0);
+      warning.hidden = !show;
+      const details = byId('amount-fee-matches');
+      details.hidden = feeMatches.length === 0;
+      details.open = false;
+      const rows = byId('amount-fee-rows');
+      rows.replaceChildren();
+      details.querySelector('.show-more')?.remove();
+      if (!show) return;
+      const labels = { gross: 'Gross', net: 'Net', fee: 'Fee', unspecified: 'Unspecified' };
+      byId('amount-basis-summary').textContent = 'Source A: ' + labels[basis.source] + ' · Destination B: '
+        + labels[basis.table] + '. Check that these amounts represent the same part of each transaction.';
+      byId('amount-fee-summary').textContent = 'Differences consistent with a fee (' + feeMatches.length + ')';
+      if (feeMatches.length) {
+        details.append(renderList(rows, feeMatches, ({ id, sourceRow, tableRow, side }) =>
+          textElement('li', id + ' · Source A row ' + sourceRow + ' · Destination B row ' + tableRow
+            + ' · Fee from ' + (side === 'source' ? 'Source A' : 'Destination B')), 'Show more fee matches', 12));
+      }
+    }
+
     function renderResult() {
       const messages = {
         COMPARED: 'COMPARED · The mapped fields were checked across both exports.',
@@ -572,10 +634,13 @@
         return group;
       });
       byId('comparison-status').replaceChildren(...dimensions);
+      const amountBlocked = result.dimensions.amount === 'BLOCKED';
+      byId('amount-format-guidance').hidden = !amountBlocked;
+      renderAmountBasis();
 
       const issues = byId('issues');
       issues.hidden = result.issues.length === 0;
-      issues.open = result.status === 'BLOCKED';
+      issues.open = result.status === 'BLOCKED' || amountBlocked;
       const issuesList = byId('issues-list');
       issuesList.replaceChildren();
       issues.querySelector('.show-more')?.remove();
@@ -619,6 +684,7 @@
       const mapping = Object.fromEntries(Object.values(sides).map((side) => [side.name, {
         ...Object.fromEntries(fields.map((field) => [field, side.selectors[field].value])),
         amount_scale: side.scale.validity.valid ? Number(side.scale.value) : Number.NaN,
+        amount_format: side.amountFormat.value,
       }]));
       try {
         result = reconcile(source, table, mapping);
@@ -626,7 +692,8 @@
         byId('result-heading').focus();
       } catch (error) {
         result = undefined;
-        resultStatus.textContent = error instanceof ExportInputError ? error.message : 'The comparison could not be completed.';
+        resultStatus.textContent = 'BLOCKED · ' + (error instanceof ExportInputError ? error.message : 'The comparison could not be completed.');
+        resultStatus.dataset.state = 'BLOCKED';
         resultStatus.dataset.error = 'true';
       }
     }
@@ -673,6 +740,7 @@
         side.parsed = undefined;
         side.text.value = preset?.[side.name + 'Text'] ?? '';
         side.format.value = preset?.[side.name + 'Format'] ?? 'auto';
+        side.amountFormat.value = preset?.mapping[side.name].amount_format ?? 'auto';
         side.scale.value = preset?.mapping[side.name].amount_scale ?? 0;
         side.selections = { ...preset?.mapping[side.name] };
         parseSide(side);
@@ -714,6 +782,10 @@
         });
       }
       side.scale.addEventListener('input', () => {
+        showPreset();
+        resetResult();
+      });
+      side.amountFormat.addEventListener('change', () => {
         showPreset();
         resetResult();
       });
