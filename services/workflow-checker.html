@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-GxvRPQk66HF4xehV/WBe95/wRLePq4i9azoCGIlSWQo='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none';">
+  <meta name="description" content="Replay a redacted order or contact workflow in your browser. Compare four checks before and after a ledger fix.">
+  <link rel="icon" href="data:,">
+  <title>Workflow Acceptance Checker | NovaCraft Studio</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1019;
+      --surface: #121926;
+      --deep: #0f1520;
+      --border: #293a54;
+      --text: #e7eef8;
+      --muted: #a4b3ca;
+      --accent: #38bdf8;
+      --pass: #6ee7b7;
+      --fail: #fca5a5;
+      --blocked: #fcd34d;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 15px/1.56 ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .wrap { width: min(940px, 100% - 40px); margin-inline: auto; padding-bottom: 52px; }
+    .topbar {
+      min-height: 66px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { color: var(--text); font-weight: 750; text-decoration: none; }
+    a { color: var(--accent); text-underline-offset: 3px; }
+    .topbar > a:last-child { color: var(--muted); }
+    a:hover { color: var(--text); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .hero { margin: 30px 0 24px; }
+    h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.09; letter-spacing: -.035em; margin: 0 0 10px; }
+    h2 { font-size: 20px; line-height: 1.25; margin: 0 0 9px; letter-spacing: -.01em; }
+    p { margin: 0; color: var(--muted); }
+    .hero p { max-width: 60ch; font-size: 16px; }
+    .section { margin-top: 28px; }
+    fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+    legend { padding: 0; margin-bottom: 9px; font-size: 14px; font-weight: 670; }
+    .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    button, select {
+      min-height: 44px;
+      padding: 8px 13px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--deep);
+      color: var(--text);
+      font: inherit;
+      font-weight: 620;
+    }
+    button { cursor: pointer; }
+    button:hover:not(:disabled) { border-color: var(--accent); }
+    button:disabled { cursor: not-allowed; opacity: .6; }
+    button[aria-pressed="true"] { border-color: var(--accent); background: #10263a; }
+    .primary {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #08101a;
+    }
+    .primary:hover { background: #7dd3fc; color: #08101a; }
+    .compare {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .mode { text-align: left; padding: 12px 15px; min-width: 0; }
+    .mode span { display: block; font-size: 14px; white-space: normal; }
+    .mode strong {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: clamp(13px, 3.35vw, 18px);
+      font-weight: 700;
+    }
+    .mode output[data-tone="FAIL"] { color: var(--fail); }
+    .mode output[data-tone="PASS"] { color: var(--pass); }
+    .mode output[data-tone="BLOCKED"] { color: var(--blocked); }
+    .mode output { font-variant-numeric: tabular-nums; }
+    .result-head { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+    .status { margin-top: 6px; font-size: 13px; min-height: 21px; }
+    .status[data-error="true"] { color: var(--fail); }
+    table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+      margin-top: 14px;
+      background: var(--surface);
+      font-size: 14px;
+    }
+    col.gate { width: 26%; }
+    col.result { width: 108px; }
+    th, td { padding: 11px 13px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+    thead { background: var(--deep); border-bottom: 1px solid var(--border); }
+    thead th { color: var(--muted); font-size: 13px; }
+    tbody th { font-weight: 650; }
+    tbody tr + tr { border-top: 1px solid var(--border); }
+    td[data-status="PASS"] { color: var(--pass); }
+    td[data-status="FAIL"] { color: var(--fail); }
+    td[data-status="BLOCKED"] { color: var(--blocked); }
+    .result-label { font-size: 12px; font-weight: 800; letter-spacing: .03em; }
+    .event-ids { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+    .event-ids code {
+      min-width: 0;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+      color: var(--muted);
+      background: var(--deep);
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-size: 11px;
+    }
+    .editor { border-top: 1px solid var(--border); padding-top: 21px; }
+    .input-bar { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 8px; }
+    .input-bar label { color: var(--text); font-weight: 650; }
+    .format-picker { display: flex; align-items: center; gap: 7px; }
+    .format-picker label { font-size: 13px; }
+    .format-picker select { min-height: 38px; padding-block: 3px; }
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 156px;
+      margin: 9px 0;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--deep);
+      color: var(--text);
+      font: 13px/1.55 ui-monospace, SFMono-Regular, Consolas, monospace;
+      resize: vertical;
+    }
+    .editor p, .pilot p { font-size: 14px; }
+    .editor .actions { margin-top: 12px; }
+    .error { margin-top: 7px; color: var(--fail); }
+    .pilot {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px;
+      background: var(--surface);
+    }
+    .pilot p + p { margin-top: 10px; }
+    .pilot a { font-weight: 700; }
+    .scope { max-width: 69ch; }
+    .noscript {
+      margin: 18px 0;
+      padding: 10px 14px;
+      border-left: 2px solid var(--blocked);
+      color: var(--blocked);
+    }
+    @media (max-width: 500px) {
+      .wrap { width: calc(100% - 28px); }
+      .hero { margin: 25px 0 18px; }
+      .topbar { min-height: 56px; }
+      .compare { gap: 7px; }
+      .mode { padding: 9px 10px; }
+      table, tbody, tbody tr, tbody th, tbody td { display: block; }
+      table colgroup { display: none; }
+      thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+      tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; padding: 10px 12px; }
+      tbody th, tbody td { padding: 0; }
+      tbody td.evidence { grid-column: 1 / -1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="../">NovaCraft Studio</a>
+      <a href="./workflow-acceptance.html">Pilot scope</a>
+    </header>
+
+    <main>
+      <div class="hero">
+        <h1>Workflow acceptance checker</h1>
+        <p>Replay four sync checks in your browser. Compare a flawed ledger with the fixed reference logic.</p>
+      </div>
+      <noscript><div class="noscript">Enable JavaScript to run browser replays.</div></noscript>
+
+      <fieldset>
+        <legend>Load a synthetic sample</legend>
+        <div class="actions" aria-label="Synthetic workflows">
+          <button type="button" data-preset="gumroad" aria-pressed="false">Gumroad → Airtable</button>
+          <button type="button" data-preset="shopify" aria-pressed="false">Shopify → Google Sheets</button>
+          <button type="button" data-preset="wpforms" aria-pressed="false">WPForms → Capsule CRM</button>
+        </div>
+      </fieldset>
+
+      <div class="compare" role="group" aria-label="Ledger version">
+        <button type="button" class="mode" data-mode="naive" aria-controls="results" aria-pressed="true">
+          <span>Before fix</span>
+          <strong><output id="naive-count">Awaiting sample</output></strong>
+        </button>
+        <button type="button" class="mode" data-mode="fixed" aria-controls="results" aria-pressed="false">
+          <span>After fix</span>
+          <strong><output id="fixed-count">Awaiting sample</output></strong>
+        </button>
+      </div>
+
+      <section class="section" id="results" aria-labelledby="results-heading">
+        <div class="result-head">
+          <div>
+            <h2 id="results-heading">Check results</h2>
+            <p id="run-context">Synthetic replay</p>
+          </div>
+          <button id="copy-report" type="button" disabled>Copy Markdown</button>
+        </div>
+        <p class="status" id="report-status" role="status" aria-live="polite"></p>
+        <table role="table" aria-labelledby="results-heading" hidden id="results-table">
+          <colgroup><col class="gate"><col class="result"><col></colgroup>
+          <thead role="rowgroup">
+            <tr role="row"><th scope="col" role="columnheader">Check</th><th scope="col" role="columnheader">Result</th><th scope="col" role="columnheader">Observed evidence</th></tr>
+          </thead>
+          <tbody role="rowgroup" id="result-rows"></tbody>
+        </table>
+        <textarea id="copy-fallback" readonly hidden aria-label="Markdown report for manual copy"></textarea>
+      </section>
+
+      <section class="section editor" aria-labelledby="sample-heading">
+        <h2 id="sample-heading">Try your own export</h2>
+        <div class="input-bar">
+          <label for="sample">Redacted sample</label>
+          <div class="format-picker">
+            <label for="format">Format</label>
+            <select id="format">
+              <option value="auto">Auto</option>
+              <option value="csv">CSV</option>
+              <option value="json">JSON</option>
+              <option value="jsonl">JSONL</option>
+            </select>
+          </div>
+        </div>
+        <textarea id="sample" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="sample-help" placeholder="Paste redacted CSV, JSON, or JSONL"></textarea>
+        <p id="sample-help">Use preset columns as a guide. Include matching refund or update events and at least two distinct sale or contact IDs. Sample data is processed in your browser and never uploaded.</p>
+        <p class="error" id="sample-error" role="alert" hidden></p>
+        <div class="actions"><button class="primary" type="button" id="run">Run four checks</button></div>
+      </section>
+
+      <section class="section pilot" aria-labelledby="pilot-heading">
+        <h2 id="pilot-heading">$59 workflow acceptance pilot</h2>
+        <p class="scope">Browser replay checks the sample contract and reference logic. Verification of actual writes to Airtable, Sheets, CRM, or QuickBooks requires an authorized test environment.</p>
+        <p>One workflow, payment via PayPal after acceptance, and one re-check after a fix. <a href="mailto:z121245017@gmail.com?subject=Workflow%20acceptance%20pilot">Email z121245017@gmail.com</a>.</p>
+      </section>
+    </main>
+  </div>
+
+  <script type="module">
+    import {
+      PRESETS, parseWorkflowSample, runWorkflowChecks, formatWorkflowMarkdown
+    } from './workflow_checker_core.mjs';
+
+    const byId = (id) => document.getElementById(id);
+    const sample = byId('sample');
+    const format = byId('format');
+    const table = byId('results-table');
+    const rows = byId('result-rows');
+    const context = byId('run-context');
+    const status = byId('report-status');
+    const sampleError = byId('sample-error');
+    const copyButton = byId('copy-report');
+    const copyFallback = byId('copy-fallback');
+    const presetButtons = document.querySelectorAll('[data-preset]');
+    const modeButtons = document.querySelectorAll('[data-mode]');
+    const modeNames = { naive: 'Before fix', fixed: 'After fix' };
+
+    let mode = 'naive';
+    let sourceName = '';
+    let isSynthetic = false;
+    let reports = null;
+
+    function markPreset(selected) {
+      for (const button of presetButtons) {
+        button.setAttribute('aria-pressed', String(button.dataset.preset === selected));
+      }
+    }
+
+    function showStatus(message, isError = false) {
+      status.textContent = message;
+      status.dataset.error = String(isError);
+    }
+
+    function clearResults(message) {
+      reports = null;
+      copyButton.disabled = true;
+      copyFallback.hidden = true;
+      copyFallback.value = '';
+      table.hidden = true;
+      rows.replaceChildren();
+      for (const name of Object.keys(modeNames)) {
+        const count = byId(`${name}-count`);
+        count.textContent = 'Awaiting sample';
+        delete count.dataset.tone;
+      }
+      context.textContent = 'No replay selected';
+      showStatus(message);
+    }
+
+    function renderCheck(check) {
+      const row = document.createElement('tr');
+      row.setAttribute('role', 'row');
+      const gate = document.createElement('th');
+      gate.setAttribute('scope', 'row');
+      gate.setAttribute('role', 'rowheader');
+      gate.textContent = check.title;
+      const result = document.createElement('td');
+      result.setAttribute('role', 'cell');
+      result.className = 'result-label';
+      result.dataset.status = check.status;
+      result.textContent = check.status;
+      const evidence = document.createElement('td');
+      evidence.setAttribute('role', 'cell');
+      evidence.className = 'evidence';
+      evidence.textContent = check.evidence;
+      if (check.ids.length) {
+        const eventIds = document.createElement('div');
+        eventIds.className = 'event-ids';
+        eventIds.setAttribute('aria-label', 'Event IDs');
+        for (const id of check.ids) {
+          const eventId = document.createElement('code');
+          eventId.textContent = id;
+          eventIds.append(eventId);
+        }
+        evidence.append(eventIds);
+      }
+      row.append(gate, result, evidence);
+      return row;
+    }
+
+    function renderResults() {
+      if (!reports) return;
+      for (const [name, report] of Object.entries(reports)) {
+        const count = byId(`${name}-count`);
+        const { pass, fail, blocked } = report.counts;
+        const parts = [`${pass}/${report.checks.length} pass`];
+        if (fail) parts.push(`${fail} fail`);
+        if (blocked) parts.push(`${blocked} blocked`);
+        count.textContent = parts.join(' · ');
+        count.dataset.tone = fail ? 'FAIL' : blocked ? 'BLOCKED' : 'PASS';
+      }
+      const report = reports[mode];
+      context.textContent = `${sourceName} · ${modeNames[mode]}`;
+      rows.replaceChildren(...report.checks.map(renderCheck));
+      table.hidden = false;
+      copyButton.disabled = false;
+      copyFallback.hidden = true;
+      copyFallback.value = '';
+      const { pass, fail, blocked } = report.counts;
+      showStatus(`${modeNames[mode]}. ${pass} passed, ${fail} failed, ${blocked} blocked.`);
+    }
+
+    function run() {
+      sampleError.hidden = true;
+      sample.removeAttribute('aria-invalid');
+      if (!sample.value.trim()) {
+        clearResults('Load a synthetic sample or paste a redacted export.');
+        sampleError.textContent = 'Paste a sample before running checks.';
+        sampleError.hidden = false;
+        sample.setAttribute('aria-invalid', 'true');
+        return;
+      }
+      try {
+        const events = parseWorkflowSample(sample.value, format.value);
+        reports = {
+          naive: runWorkflowChecks(events, { mode: 'naive' }),
+          fixed: runWorkflowChecks(events, { mode: 'fixed' })
+        };
+        renderResults();
+      } catch (error) {
+        clearResults('Replay could not start.');
+        sampleError.textContent = error instanceof Error ? error.message : 'Unable to read this sample.';
+        sampleError.hidden = false;
+        sample.setAttribute('aria-invalid', 'true');
+      }
+    }
+
+    function loadPreset(key) {
+      const preset = PRESETS[key];
+      markPreset(key);
+      sourceName = `Synthetic ${preset.label}`;
+      isSynthetic = true;
+      sample.value = preset.text;
+      format.value = preset.format;
+      run();
+    }
+
+    for (const button of presetButtons) {
+      button.addEventListener('click', () => loadPreset(button.dataset.preset));
+    }
+
+    for (const button of modeButtons) {
+      button.addEventListener('click', () => {
+        mode = button.dataset.mode;
+        for (const option of modeButtons) {
+          option.setAttribute('aria-pressed', String(option.dataset.mode === mode));
+        }
+        renderResults();
+      });
+    }
+
+    function markDirty() {
+      markPreset(null);
+      sourceName = 'Pasted sample';
+      isSynthetic = false;
+      clearResults('Sample changed. Run four checks to update the report.');
+      sampleError.hidden = true;
+      sample.removeAttribute('aria-invalid');
+    }
+
+    sample.addEventListener('input', markDirty);
+    format.addEventListener('change', markDirty);
+    byId('run').addEventListener('click', run);
+    copyButton.addEventListener('click', async () => {
+      if (!reports) return;
+      const report = reports[mode];
+      const reportMode = modeNames[mode];
+      const scope = isSynthetic ? 'Synthetic fixture' : 'Redacted sample';
+      const markdown = formatWorkflowMarkdown(report).trimEnd() + `\n\nReplay mode: ${reportMode}. Input: ${scope}.\n`;
+      try {
+        await navigator.clipboard.writeText(markdown);
+        if (reports?.[mode] === report) showStatus('Markdown copied.');
+      } catch {
+        if (reports?.[mode] !== report) return;
+        copyFallback.value = markdown;
+        copyFallback.hidden = false;
+        copyFallback.focus();
+        copyFallback.select();
+        showStatus('Clipboard unavailable. Copy the selected Markdown below.', true);
+      }
+    });
+
+    loadPreset('gumroad');
+  </script>
+</body>
+</html>
