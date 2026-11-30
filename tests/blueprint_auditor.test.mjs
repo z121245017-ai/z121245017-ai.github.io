@@ -6,6 +6,7 @@ import { runInNewContext } from 'node:vm';
 import {
   AuditInputError, MAX_INPUT_BYTES, auditWorkflow, renderMarkdown,
 } from '../services/blueprint_auditor_core.mjs';
+import { renderBlueprintPrintReport } from '../services/printable_workflow_reports.mjs';
 
 const page = readFileSync(new URL('../services/blueprint-auditor.html', import.meta.url), 'utf8');
 const moduleSource = page.match(/<script type="module">([\s\S]*?)<\/script>/)[1];
@@ -97,9 +98,9 @@ function mountPage(clipboard) {
     createDocumentFragment: element,
     addEventListener() {},
   };
-  runInNewContext(moduleSource.replace(/^    import [^\n]+\n/m, ''), {
+  runInNewContext(moduleSource.replace(/^    import [^\n]+\n/gm, ''), {
     document, navigator: { clipboard }, setTimeout, clearTimeout,
-    AuditInputError, MAX_INPUT_BYTES, auditWorkflow, renderMarkdown,
+    AuditInputError, MAX_INPUT_BYTES, auditWorkflow, renderMarkdown, renderBlueprintPrintReport,
   });
   return { elements, buttons, document };
 }
@@ -180,4 +181,38 @@ test('the runner shows the batch totals and the selected workflow, then resets t
   assert.equal(elements.get('upgrade-results').hidden, true);
   assert.equal(elements.get('instance-checks').hidden, true);
   assert.match(elements.get('summary').textContent, /^Make/);
+});
+
+test('the offline printable audit respects locale and groups both workflows and instance checks', () => {
+  const result = auditWorkflow(presets[batchPreset]);
+  const english = renderBlueprintPrintReport(result, { synthetic: true });
+  const chinese = renderBlueprintPrintReport(result, { language: 'zh', synthetic: true });
+  assert.match(english, /<html lang="en">/);
+  assert.match(english, /Synthetic example[\s\S]*Redaction: raw exports are excluded/);
+  assert.match(chinese, /<html lang="zh-Hans">/);
+  assert.match(chinese, /合成样例[\s\S]*脱敏状态/);
+  for (const html of [english, chinese]) {
+    assert.equal([...html.matchAll(/<h3>[^<]+H1–H5<\/h3>/g)].length, 2);
+    assert.equal([...html.matchAll(/<h3>[^<]+U1–U8<\/h3>/g)].length, 2);
+    assert.equal([...html.matchAll(/<li>/g)].length, 4);
+    assert.match(html, /@media print/);
+    assert.match(html, /script-src 'none'/);
+    assert.doesNotMatch(html, /<(?:script|link|iframe|img)\b|\b(?:src|href)=|url\(/i);
+  }
+  assert.match(english, /<h2>Workflow 1<\/h2>[\s\S]*<h2>Workflow 2<\/h2>[\s\S]*<h2>Instance-level checks<\/h2>/);
+  assert.match(chinese, /<h2>工作流 1<\/h2>[\s\S]*<h2>工作流 2<\/h2>[\s\S]*<h2>实例级人工复核<\/h2>/);
+  const make = renderBlueprintPrintReport(auditWorkflow(presets['make-risky']));
+  assert.doesNotMatch(make, /<h3>n8n upgrade checks|Instance-level checks|fixture-only-make-auth-marker/i);
+  for (const rule of ['H1', 'H2', 'H3', 'H4', 'H5']) assert.match(make, new RegExp('<td>' + rule));
+  const wide = auditWorkflow(presets['make-risky']);
+  wide.findings.push(wide.findings[0]);
+  assert.match(renderBlueprintPrintReport(wide), /1 additional finding in the workbench/);
+});
+
+test('printable audit escapes all dynamic text independently of the scanner', () => {
+  const result = auditWorkflow(presets['make-risky']);
+  result.findings[0].node.label = '<script>&"</script>' + "'";
+  const html = renderBlueprintPrintReport(result);
+  assert.match(html, /&lt;script&gt;&amp;&quot;&lt;\/script&gt;&#39;/);
+  assert.doesNotMatch(html, /<\/?script\b/i);
 });

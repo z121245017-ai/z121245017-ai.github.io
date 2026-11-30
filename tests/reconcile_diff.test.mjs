@@ -6,6 +6,7 @@ import {
   ExportInputError, MAX_EXPORT_BYTES, PRESETS, buildBackfillCsv,
   detectHeaderProfile, parseExport, reconcile, renderMarkdown,
 } from '../services/reconcile_diff_core.mjs';
+import { renderReconciliationPrintReport } from '../services/printable_workflow_reports.mjs';
 
 const fields = { id: 'id', amount: 'amount', currency: 'currency', refund: 'refund' };
 const mapping = { source: fields, table: fields };
@@ -289,4 +290,44 @@ test('page has a matching module hash, disallows network requests and uses text-
   assert.doesNotMatch(source, /\b(?:innerHTML|outerHTML|insertAdjacentHTML|fetch|XMLHttpRequest|WebSocket|sendBeacon)\b/);
   const canonical = '<link rel="canonical" href="https://z121245017-ai.github.io/services/reconcile-diff.html">';
   assert.doesNotMatch(page.replace(canonical, ''), /\s(?:src|href)=["'](?:https?:)?\/\//i);
+});
+
+test('the printable reconciliation keeps actual column mapping, fee drift and the bank review caveat', () => {
+  const original = PRESETS.paypal;
+  const [columns, ...entries] = original.sourceText.trimEnd().split('\n');
+  const paypal = { ...original, sourceText: [columns + ',Status,Type', ...entries.map((entry) => entry + ',Completed,Payment')].join('\n') };
+  const html = renderReconciliationPrintReport(runPreset(paypal), paypal.mapping);
+  assert.match(html, /<html lang="en">/);
+  assert.match(html, /PayPal Activity Download/);
+  assert.match(html, /Profiles and columns used/);
+  assert.match(html, /QuickBooks \/ Xero-style bank exports, verify what Amount represents/);
+  assert.match(html, /Amount basis and same-currency fee check[\s\S]*1 difference is consistent with Gross \+ signed Fee = Net/);
+  assert.match(html, /Fee matches remain mismatches/);
+  assert.match(html, /SYN-PP-01/);
+  assert.match(html, /@media print/);
+  assert.match(html, /connect-src 'none'/);
+  assert.doesNotMatch(html, /<(?:script|link|iframe|img)\b|\b(?:src|href)=|url\(/i);
+
+  const source = 'Name,Total,Subtotal,Financial Status,Currency,Created at\n#1001,42,32,paid,USD,2026-11-28';
+  const overridden = compare(source, header + '#1001,42,USD,paid', {
+    source: { id: 'Name', amount: 'Subtotal', currency: 'Currency', refund: 'Financial Status' },
+    table: fields,
+  });
+  const overrideHtml = renderReconciliationPrintReport(overridden);
+  assert.match(overrideHtml, /Shopify Orders<\/td><td>Name<\/td><td>Subtotal<\/td>/);
+  assert.match(overrideHtml, /No profile detected<\/td><td>id<\/td><td>amount<\/td>/);
+});
+
+test('the printable reconciliation escapes actual custom column names and transaction IDs', () => {
+  const column = 'Ref <script>&"' + "'";
+  const malicious = '<script>alert("synthetic & inert")</script>';
+  const selections = { source: { id: column }, table: { id: 'transaction' } };
+  const source = JSON.stringify([{ [column]: malicious }, { [column]: 'second' }, { [column]: 'third' }]);
+  const result = compare(source, '{"transaction":"other"}', selections);
+  assert.equal(result.headerProfiles, undefined);
+  const html = renderReconciliationPrintReport(result, selections);
+  assert.match(html, /Ref &lt;script&gt;&amp;&quot;&#39;/);
+  assert.match(html, /&lt;script&gt;alert\(&quot;synthetic &amp; inert&quot;\)&lt;\/script&gt;/);
+  assert.match(html, /1 additional difference in the workbench/);
+  assert.doesNotMatch(html, /<\/?script\b/i);
 });

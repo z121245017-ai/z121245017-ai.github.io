@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-KIkDzXH4PMk3QNTGjDIyyDPkfXdqmemxqcY1ZYHant0='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b6TsZ39vRMlAnBMwJWypFNYm65HcNvmyCqIfwhIJeDo='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none';">
   <meta name="description" content="Compare source orders with a destination table in your browser. Identify missing, duplicate, and mismatched transactions with zero uploads.">
   <link rel="icon" href="data:,">
   <title>Transaction Reconciliation Diff | NovaCraft Studio</title>
@@ -349,6 +349,7 @@
           <h2 id="result-heading" tabindex="-1">Reconciliation results</h2>
           <div class="actions">
             <button type="button" id="download-backfill" disabled>Download missing CSV</button>
+            <button type="button" id="download-printable" disabled>Download printable report (.html)</button>
             <button type="button" id="copy-markdown" disabled>Copy Markdown report</button>
           </div>
         </div>
@@ -415,6 +416,7 @@
     import {
       ExportInputError, MAX_EXPORT_BYTES, PRESETS, buildBackfillCsv, detectHeaderProfile, parseExport, reconcile, renderMarkdown,
     } from './reconcile_diff_core.mjs';
+    import { renderReconciliationPrintReport } from './printable_workflow_reports.mjs';
 
     const byId = (id) => document.getElementById(id);
     const fields = ['id', 'amount', 'currency', 'refund'];
@@ -440,6 +442,7 @@
     const resultContent = byId('result-content');
     const feedback = byId('result-feedback');
     const copyButton = byId('copy-markdown');
+    const printableButton = byId('download-printable');
     const downloadButton = byId('download-backfill');
     const markdown = byId('markdown-report');
     const sides = Object.fromEntries(['source', 'table'].map((name) => [name, {
@@ -463,10 +466,12 @@
       selections: {},
     }]));
     let result;
+    let resultMapping;
     let resultGeneration = 0;
 
     function resetResult(message = 'Input or mapping changed. Compare the current exports.') {
       result = undefined;
+      resultMapping = undefined;
       resultGeneration += 1;
       resultStatus.textContent = message;
       delete resultStatus.dataset.error;
@@ -475,6 +480,7 @@
       byId('amount-basis-warning').hidden = true;
       feedback.hidden = true;
       copyButton.disabled = true;
+      printableButton.disabled = true;
       downloadButton.disabled = true;
       markdown.value = '';
     }
@@ -795,6 +801,7 @@
       markdown.value = renderMarkdown(result);
       resultContent.hidden = false;
       copyButton.disabled = false;
+      printableButton.disabled = false;
       downloadButton.disabled = result.buckets.MISSING_IN_TABLE.length === 0;
       byId('backfill-fields').hidden = downloadButton.disabled;
     }
@@ -816,6 +823,7 @@
       }]));
       try {
         result = reconcile(source, table, mapping);
+        resultMapping = mapping;
         renderResult();
         byId('result-heading').focus();
       } catch (error) {
@@ -966,6 +974,18 @@
         markdown.select();
         showFeedback('Use your copy shortcut to copy the selected report.');
       }
+    });
+
+    printableButton.addEventListener('click', () => {
+      if (!result) return;
+      const html = renderReconciliationPrintReport(result, resultMapping);
+      const url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'transaction-reconciliation.html';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showFeedback('Printable report prepared for download.');
     });
 
     downloadButton.addEventListener('click', () => {
