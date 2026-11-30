@@ -307,10 +307,9 @@ a:hover {
   font-size: 14.5px;
 }
 
-/* 6-Tool Selector Rail */
 .tool-rail {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 8px;
   margin: 12px 0 16px;
 }
@@ -497,6 +496,15 @@ a:hover {
   font-family: var(--font-mono);
   font-size: 12.5px;
   line-height: 1.5;
+}
+
+.contract-inputs {
+  display: grid;
+  gap: 7px;
+}
+
+.contract-inputs .code-textarea {
+  min-height: 150px;
 }
 
 .pane-footer {
@@ -950,6 +958,12 @@ a:hover {
   margin-top: auto;
   padding-top: 12px;
   border-top: 1px dashed var(--border-strong);
+}
+
+#toolProOffer.hidden + .x402-strip {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
 }
 
 .x402-head {

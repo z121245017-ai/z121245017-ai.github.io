@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import {
   PAYMENT_CONFIG,
   PRO_SKUS,
@@ -10,6 +12,7 @@ import {
   runZeroLock,
   runSeedMask,
   runQrVault,
+  runApiShield,
   renderWalletQrSvg,
   runVaultInspector,
   buildSampleLeakyJpegBytes,
@@ -18,8 +21,11 @@ import {
   buildOrderReceipt
 } from '../try/sandbox_core.mjs';
 
-test('1. Sandbox registry exports all 6 live tools, valid Pro SKUs ($6.90-$29.00), and verified settlement wallet', () => {
-  assert.equal(SANDBOX_TOOLS.length, 6);
+test('1. Sandbox registry exports all 7 tools, valid Pro SKUs ($6.90-$29.00), and verified settlement wallet', () => {
+  assert.equal(SANDBOX_TOOLS.length, 7);
+  const apiShield = SANDBOX_TOOLS.find((tool) => tool.id === 'apishield');
+  assert.equal(apiShield.indexLabel, '07');
+  assert.ok(!apiShield.skuId);
   assert.equal(PAYMENT_CONFIG.walletAddress, '0x445F7447532d3e9300194E289C7C023A5f3CFc9E');
   assert.equal(PRO_SKUS[0].id, 'bundle-all-8');
   assert.equal(PRO_SKUS[0].priceUsd, '29.00');
@@ -28,6 +34,68 @@ test('1. Sandbox registry exports all 6 live tools, valid Pro SKUs ($6.90-$29.00
     assert.ok(tool.dockerCmd.includes('docker build'));
     assert.ok(tool.actionYaml.includes('@v1'));
   }
+});
+
+test('ApiShield vendors the exact Actor engine and retains the zero-connection CSP', () => {
+  const engine = readFileSync(new URL('../try/engines/apishield_core.mjs', import.meta.url));
+  assert.equal(createHash('sha256').update(engine).digest('hex'),
+    '4e3f1ed02acacb2a376693615564cae42021516414979c2fba078f2535f31d49');
+  const page = readFileSync(new URL('../try/index.html', import.meta.url), 'utf8');
+  assert.match(page, /Content-Security-Policy[^>]+connect-src 'none'/);
+});
+
+test('ApiShield sample blocks shorter names and removed XML while JSON remains', () => {
+  const { base, head } = SANDBOX_SAMPLES.apishield.breaking_release;
+  const result = runApiShield(base, head);
+  assert.equal(result.ok, true);
+  assert.equal(result.verdict, 'BLOCK_RELEASE');
+  assert.equal(result.requiresManualReview, false);
+  assert.equal(result.counts.breaking, 2);
+  const findings = new Map(result.findings.map((finding) => [finding.ruleId, finding]));
+  const cap = findings.get('STRING_MAX_LENGTH_INCOMPATIBLE');
+  assert.equal(cap.location, 'req.body.name');
+  assert.match(cap.beforeSummary, /maxLength: 40/);
+  assert.match(cap.afterSummary, /maxLength: 10/);
+  assert.equal(findings.get('MEDIA_TYPE_REMOVED').location, 'res[200].content[application/xml]');
+});
+
+test('ApiShield checks schema changes even when the XML representation is retained', () => {
+  const base = JSON.parse(SANDBOX_SAMPLES.apishield.breaking_release.base);
+  base.paths['/orders'].post.responses['200'].content['application/xml'].schema.maxLength = 10;
+  const head = structuredClone(base);
+  head.paths['/orders'].post.responses['200'].content['application/xml'].schema.maxLength = 40;
+  const result = runApiShield(JSON.stringify(base), JSON.stringify(head));
+  assert.equal(result.verdict, 'BLOCK_RELEASE');
+  assert.deepEqual(result.findings.map(({ location, ruleId }) => [location, ruleId]),
+    [['res[200][application/xml]', 'STRING_MAX_LENGTH_INCOMPATIBLE']]);
+});
+
+test('ApiShield leaves the score empty for external references while still blocking known changes', () => {
+  const { base, head } = SANDBOX_SAMPLES.apishield.external_reference;
+  const result = runApiShield(base, head);
+  assert.equal(result.ok, true);
+  assert.equal(result.verdict, 'INCONCLUSIVE');
+  assert.equal(result.reviewStatus, 'MANUAL_REVIEW');
+  assert.equal(result.compatibilityScore, null);
+  assert.equal(result.counts.breaking, 0);
+  assert.deepEqual(result.reviewIssues.map(({ side }) => side), ['base', 'head']);
+
+  const knownBreak = JSON.parse(head);
+  delete knownBreak.paths['/orders'].post.responses['200'].content['application/xml'];
+  const mixedResult = runApiShield(base, JSON.stringify(knownBreak));
+  assert.equal(mixedResult.verdict, 'BLOCK_RELEASE');
+  assert.equal(mixedResult.reviewStatus, 'MANUAL_REVIEW');
+  assert.equal(mixedResult.compatibilityScore, null);
+  assert.equal(mixedResult.findings[0].ruleId, 'MEDIA_TYPE_REMOVED');
+});
+
+test('ApiShield requires both specs and accepts supported YAML as well as JSON', () => {
+  const draft = SANDBOX_SAMPLES.apishield.breaking_release.base;
+  assert.deepEqual(runApiShield(draft, ''), { ok: false, error: 'apiInputMissing' });
+  assert.deepEqual(runApiShield('{"name":"sample"}', draft), { ok: false, error: 'apiInvalidContract' });
+  assert.deepEqual(runApiShield(draft, '{"secret-input": }'), { ok: false, error: 'apiInvalidContract' });
+  const yaml = 'openapi: 3.1.0\ninfo:\n  title: Example\n  version: 1.0.0\npaths:\n  /orders:\n    get:\n      responses:\n        "200":\n          description: Accepted';
+  assert.equal(runApiShield(yaml, yaml).verdict, 'READY_PATCH');
 });
 
 test('2. LockShield detects AGPL-3.0 dependencies and postinstall remote shell hooks in package.json sample', () => {

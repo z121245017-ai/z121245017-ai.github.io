@@ -8,6 +8,7 @@ import {
   runZeroLock,
   runSeedMask,
   runQrVault,
+  runApiShield,
   renderWalletQrSvg,
   runVaultInspector,
   buildSampleLeakyJpegBytes,
@@ -24,7 +25,21 @@ const I18N = {
     glamaBadge: 'Backed by 21 Open-Source MCP Servers & 16 @v1 GitHub Actions',
     heroHeading: 'Interactive Try-Before-You-Buy Engineering Sandbox',
     heroDesc:
-      'Test 6 deterministic DevSecOps, database safety, and binary forensic engines directly in browser memory. Load real-world defect samples in one click, install the free MIT CLI/MCP, or unlock the offline batch Pro suite.',
+      'Try 7 tools in your browser, including OpenAPI compatibility checks. Load a sample or paste your own input to run an audit locally.',
+    inputSnippet: 'Input snippet',
+    freeTool: 'Free',
+    apiInputLabel: 'OpenAPI contracts',
+    apiBaseLabel: 'Baseline · JSON or YAML',
+    apiHeadLabel: 'Candidate · JSON or YAML',
+    apiInputMissing: 'Paste both the baseline and candidate OpenAPI specs.',
+    apiInvalidContract: 'Provide two OpenAPI or Swagger specs as JSON or supported YAML.',
+    apiVerdict: 'Verdict',
+    apiScore: 'Compatibility score',
+    apiBreaking: 'breaking changes',
+    apiManualNote: 'This comparison is incomplete. Bundle the referenced schemas and run the comparison again before approving the release.',
+    apiNoBreaking: 'No breaking changes detected by the supported contract checks.',
+    apiBefore: 'Before',
+    apiAfter: 'After',
     clearBtn: 'Clear',
     saltLabel: 'HMAC Session Salt:',
     rotateSaltBtn: 'Rotate Salt',
@@ -80,9 +95,23 @@ const I18N = {
     topProBtn: '获取 Pro 离线商业版 ($6.90–$29)',
     cspBadge: "严格 CSP connect-src 'none' · 纯浏览器本地计算，数据不上传",
     glamaBadge: '由 21 款开源容器化 MCP 服务与 16 款 @v1 GitHub Actions 驱动',
-    heroHeading: 'NovaCraft 六合一在线免费试用与自助获取工作台',
+    heroHeading: 'NovaCraft 七款工具在线试用',
     heroDesc:
-      '直接在浏览器内存里实测 6 款供应链合规、大整数无损解析、数据库无锁迁移与文件底层取证真引擎。支持一键载入真实缺陷样例、免费安装开源 MCP/CLI，或自助获取离线批量商业套件。',
+      '在浏览器内试用 7 款工具，包括 OpenAPI 兼容性检查。一键载入示例或粘贴自己的输入，就能在本地运行。',
+    inputSnippet: '输入片段',
+    freeTool: '免费',
+    apiInputLabel: 'OpenAPI 契约',
+    apiBaseLabel: '基线版本 · JSON 或 YAML',
+    apiHeadLabel: '候选版本 · JSON 或 YAML',
+    apiInputMissing: '请粘贴基线和候选版本的 OpenAPI 规范。',
+    apiInvalidContract: '请提供两份 JSON 或支持的 YAML 格式的 OpenAPI 或 Swagger 规范。',
+    apiVerdict: '发布判断',
+    apiScore: '兼容分',
+    apiBreaking: '项破坏性变更',
+    apiManualNote: '本次比较不完整。请展开引用的 Schema，重新核对后再批准发布。',
+    apiNoBreaking: '已覆盖的契约检查未检出破坏性变更。',
+    apiBefore: '变更前',
+    apiAfter: '变更后',
     clearBtn: '清空',
     saltLabel: 'HMAC 会话盐值：',
     rotateSaltBtn: '随机换盐',
@@ -221,6 +250,7 @@ function applyI18nStatic() {
 
 function renderToolRail() {
   const rail = document.getElementById('toolRail');
+  rail.setAttribute('aria-label', state.lang === 'zh' ? `${SANDBOX_TOOLS.length} 款互动工具` : `${SANDBOX_TOOLS.length} interactive engines`);
   rail.innerHTML = SANDBOX_TOOLS.map((tool) => {
     const isActive = tool.id === state.activeToolId;
     const badge = state.lang === 'zh' ? tool.badgeZh : tool.badgeEn;
@@ -229,7 +259,7 @@ function renderToolRail() {
       <button type="button" class="tool-tab ${isActive ? 'active' : ''}" data-tool-select="${escapeHtml(tool.id)}">
         <span class="tool-tab-top">
           <span>#${escapeHtml(tool.indexLabel)}</span>
-          <span>Pro $${escapeHtml(sku ? sku.priceUsd : '9.90')}</span>
+          <span>${sku ? `Pro $${escapeHtml(sku.priceUsd)}` : escapeHtml(t('freeTool'))}</span>
         </span>
         <span class="tool-tab-name">${escapeHtml(tool.name)}</span>
         <span class="tool-tab-sub">${escapeHtml(badge)}</span>
@@ -245,6 +275,15 @@ function renderToolRail() {
       }
     });
   });
+}
+
+function loadTextSample(toolId, sample) {
+  if (toolId === 'apishield') {
+    document.getElementById('apiBaseInput').value = sample.base;
+    document.getElementById('apiHeadInput').value = sample.head;
+  } else {
+    document.getElementById('sandboxTextInput').value = sample.content;
+  }
 }
 
 function renderWorkbenchHeaderAndSamples() {
@@ -272,7 +311,7 @@ function renderWorkbenchHeaderAndSamples() {
       const key = btn.getAttribute('data-sample-key');
       const targetSample = SANDBOX_SAMPLES[tool.id]?.[key];
       if (targetSample) {
-        document.getElementById('sandboxTextInput').value = targetSample.content;
+        loadTextSample(tool.id, targetSample);
         executeCurrentTextTool();
       }
     });
@@ -281,7 +320,7 @@ function renderWorkbenchHeaderAndSamples() {
 
 function renderConversionSection() {
   const tool = getActiveTool();
-  const sku = PRO_SKUS.find((s) => s.id === tool.skuId) || PRO_SKUS[0];
+  const sku = PRO_SKUS.find((s) => s.id === tool.skuId);
 
   document.getElementById('ossCardTitle').textContent =
     state.lang === 'zh'
@@ -307,6 +346,9 @@ function renderConversionSection() {
     .filter(Boolean)
     .join('');
   document.getElementById('ossLinksRow').innerHTML = linksHtml;
+
+  document.getElementById('toolProOffer').classList.toggle('hidden', !sku);
+  if (!sku) return;
 
   document.getElementById('proCardTitle').textContent =
     state.lang === 'zh' ? sku.nameZh : sku.nameEn;
@@ -658,6 +700,61 @@ function renderBinaryInspectorResult(res, container) {
   `;
 }
 
+function renderApiShieldResult(res, container) {
+  if (!res.ok) {
+    setPrimaryCopyPayload('');
+    container.innerHTML = `<div class="verdict-strip verdict-crit">${escapeHtml(t(res.error))}</div>`;
+    return;
+  }
+
+  const verdictClass = res.verdict === 'BLOCK_RELEASE' ? 'verdict-crit' : res.requiresManualReview ? 'verdict-warn' : 'verdict-pass';
+  const findings = res.findings.map((finding) => {
+    const title = state.lang === 'zh' ? finding.titleZh : finding.titleEn;
+    const impact = state.lang === 'zh' ? finding.impactZh : finding.impactEn;
+    const advice = state.lang === 'zh' ? finding.shimAdviceZh : finding.shimAdviceEn;
+    return `
+      <div class="finding-card">
+        <div class="finding-head">
+          <span class="sev-tag sev-${escapeHtml(finding.severity)}">${escapeHtml(finding.severity)}</span>
+          <code>${escapeHtml(finding.ruleId)}</code>
+        </div>
+        <div class="finding-title">${escapeHtml(title)}</div>
+        <div class="finding-detail"><code>${escapeHtml(finding.method)} ${escapeHtml(finding.path)} · ${escapeHtml(finding.location)}</code></div>
+        <div class="finding-detail">${escapeHtml(t('apiBefore'))}: ${escapeHtml(finding.beforeSummary)}<br>${escapeHtml(t('apiAfter'))}: ${escapeHtml(finding.afterSummary)}</div>
+        <div class="finding-detail">${escapeHtml(impact)}</div>
+        <div class="finding-remedy">${escapeHtml(advice)}</div>
+      </div>
+    `;
+  }).join('');
+
+  const review = res.requiresManualReview ? `
+    <div class="finding-card">
+      <div class="finding-head"><span class="sev-tag sev-WARN">${escapeHtml(res.reviewStatus)}</span></div>
+      <div class="finding-detail">${escapeHtml(t('apiManualNote'))}</div>
+      ${res.reviewIssues.map(({ side, location, reference }) => `
+        <div class="finding-detail">
+          ${escapeHtml(t(side === 'base' ? 'apiBefore' : 'apiAfter'))} ·
+          <code>${escapeHtml(location)}</code> · <code>${escapeHtml(reference)}</code>
+        </div>
+      `).join('')}
+    </div>
+  ` : '';
+  const score = res.compatibilityScore === null ? '' : `
+    <span>${escapeHtml(t('apiScore'))}: ${escapeHtml(res.compatibilityScore)}/100</span>
+  `;
+
+  container.innerHTML = `
+    <div class="verdict-strip ${verdictClass}">
+      <span>${escapeHtml(t('apiVerdict'))}: ${escapeHtml(res.verdict)}</span>
+      <span>${escapeHtml(res.counts.breaking)} ${escapeHtml(t('apiBreaking'))}</span>
+      ${score}
+    </div>
+    ${review}
+    ${findings || (res.requiresManualReview ? '' : `<div class="finding-card">${escapeHtml(t('apiNoBreaking'))}</div>`)}
+  `;
+  setPrimaryCopyPayload(JSON.stringify(res, null, 2));
+}
+
 function executeCurrentTextTool() {
   const tool = getActiveTool();
   if (tool.id === 'vault-inspector') return;
@@ -676,6 +773,10 @@ function executeCurrentTextTool() {
     renderSeedMaskResult(runSeedMask(rawText, { salt: saltVal }), outEl);
   } else if (tool.id === 'qrvault') {
     renderQrVaultResult(runQrVault(rawText), outEl);
+  } else if (tool.id === 'apishield') {
+    const base = document.getElementById('apiBaseInput').value;
+    const head = document.getElementById('apiHeadInput').value;
+    renderApiShieldResult(runApiShield(base, head), outEl);
   }
 }
 
@@ -708,7 +809,7 @@ async function handleLocalBinaryFile(file) {
 function selectTool(toolId, loadDefaultSample = true) {
   state.activeToolId = toolId;
   const tool = getActiveTool();
-  state.selectedSkuId = tool.skuId;
+  state.selectedSkuId = tool.skuId || PRO_SKUS[0].id;
 
   try {
     window.history.replaceState(null, '', `#${tool.id}`);
@@ -720,6 +821,11 @@ function selectTool(toolId, loadDefaultSample = true) {
   document.getElementById('textWorkbenchGrid').classList.toggle('hidden', isBinary);
   document.getElementById('binaryWorkbenchGrid').classList.toggle('hidden', !isBinary);
   document.getElementById('seedmaskSaltBar').classList.toggle('hidden', tool.id !== 'seedmask');
+  const isContract = tool.id === 'apishield';
+  document.getElementById('inputPaneLabel').classList.toggle('hidden', isContract);
+  document.getElementById('sandboxTextInput').classList.toggle('hidden', isContract);
+  document.getElementById('contractPaneLabel').classList.toggle('hidden', !isContract);
+  document.getElementById('contractInputs').classList.toggle('hidden', !isContract);
 
   renderToolRail();
   renderWorkbenchHeaderAndSamples();
@@ -734,7 +840,7 @@ function selectTool(toolId, loadDefaultSample = true) {
     if (loadDefaultSample && toolSamples) {
       const firstSample = Object.values(toolSamples)[0];
       if (firstSample) {
-        document.getElementById('sandboxTextInput').value = firstSample.content;
+        loadTextSample(tool.id, firstSample);
       }
     }
     executeCurrentTextTool();
@@ -829,7 +935,12 @@ function bindEvents() {
   });
 
   document.getElementById('clearInputBtn').addEventListener('click', () => {
-    document.getElementById('sandboxTextInput').value = '';
+    if (state.activeToolId === 'apishield') {
+      document.getElementById('apiBaseInput').value = '';
+      document.getElementById('apiHeadInput').value = '';
+    } else {
+      document.getElementById('sandboxTextInput').value = '';
+    }
     executeCurrentTextTool();
   });
 

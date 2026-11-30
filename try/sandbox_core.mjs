@@ -33,6 +33,7 @@ import {
   scanPdfForensics,
   createSyntheticForensicPdf
 } from './engines/pdfvault_core.mjs';
+import { diffApiContracts } from './engines/apishield_core.mjs';
 
 export const PAYMENT_CONFIG = {
   walletAddress: '0x445F7447532d3e9300194E289C7C023A5f3CFc9E',
@@ -119,6 +120,31 @@ export const PRO_SKUS = [
     includesZh: '含零文字流干净 %PDF-1.7 烧录重构器、多图批量零画质损耗净图打包导出 (.zip) 与 SHA-256 清算回执'
   }
 ];
+
+function ordersContract(version, nameSchema, includeXml = true) {
+  const content = { 'application/json': { schema: { type: 'object' } } };
+  if (includeXml) content['application/xml'] = { schema: { type: 'string' } };
+  return JSON.stringify({
+    openapi: '3.1.0',
+    info: { title: 'Sample Orders API', version },
+    paths: {
+      '/orders': {
+        post: {
+          requestBody: {
+            content: {
+              'application/json': {
+                schema: { type: 'object', properties: { name: nameSchema } }
+              }
+            }
+          },
+          responses: { '200': { description: 'Accepted', content } }
+        }
+      }
+    }
+  }, null, 2);
+}
+
+const externalNameSchema = { $ref: 'https://schemas.example.invalid/orders.json#/Name' };
 
 export const SANDBOX_SAMPLES = {
   lockshield: {
@@ -303,6 +329,20 @@ TCK-803,finance@partner-global.org,13700112233,440305199208153314,54252334301099
       labelZh: '样例 2：带冗长广告追踪尾巴导致二维码密集难扫的直链',
       content: 'https://z121245017-ai.github.io/forge-blastguard/?utm_source=conference_booth&utm_campaign=q4_devsecops&gclid=Cj0KCQiA0Sample8812&spm=a2c6h.12873639.0.0'
     }
+  },
+  apishield: {
+    breaking_release: {
+      labelEn: 'Sample 1: Shorter name limit + removed XML',
+      labelZh: '样例 1：收紧名称长度并删除 XML',
+      base: ordersContract('1.0.0', { type: 'string', maxLength: 40 }),
+      head: ordersContract('1.1.0', { type: 'string', maxLength: 10 }, false)
+    },
+    external_reference: {
+      labelEn: 'Sample 2: External schema reference',
+      labelZh: '样例 2：外部 Schema 引用',
+      base: ordersContract('1.0.0', externalNameSchema),
+      head: ordersContract('1.1.0', externalNameSchema)
+    }
   }
 };
 
@@ -409,8 +449,37 @@ export const SANDBOX_TOOLS = [
     cliNpx: 'npx -y github:z121245017-ai/pdfvault-mcp --cli audit_pdf_forensics \'{"filePath":"./doc.pdf"}\'',
     dockerCmd: 'docker build -t pixelvault-mcp https://github.com/z121245017-ai/pixelvault-mcp.git && docker run -i --rm pixelvault-mcp',
     actionYaml: `- uses: actions/checkout@v4\n- uses: z121245017-ai/pdfvault-mcp@v1\n  with:\n    paths: docs/public`
+  },
+  {
+    id: 'apishield',
+    indexLabel: '07',
+    name: 'ApiShield',
+    badgeEn: 'OpenAPI Contract Diff',
+    badgeZh: 'OpenAPI 契约差异',
+    titleEn: 'Compare OpenAPI contracts before release',
+    titleZh: 'ApiShield — 发布前检查 OpenAPI 契约变更',
+    descEn: 'Paste the baseline and candidate specs as JSON or supported YAML. Check what breaks for existing API clients and which references need manual review.',
+    descZh: '粘贴基线和候选版本的 JSON 或支持的 YAML 规范，查看哪些变更影响现有调用方、哪些引用需要人工复核。',
+    repoUrl: 'https://github.com/z121245017-ai/apishield-mcp',
+    glamaUrl: 'https://glama.ai/mcp/servers?query=z121245017-ai%2Fapishield-mcp',
+    cliNpx: 'npx -y github:z121245017-ai/apishield-mcp --base ./openapi-v1.yaml --head ./openapi-v2.yaml --strict',
+    dockerCmd: 'docker build -t apishield-mcp https://github.com/z121245017-ai/apishield-mcp.git && docker run -i --rm apishield-mcp',
+    actionYaml: `- uses: actions/checkout@v4\n- uses: z121245017-ai/apishield-mcp@v1\n  with:\n    base-file: api/openapi-v1.yaml\n    head-file: api/openapi-v2.yaml`
   }
 ];
+
+export function runApiShield(base = '', head = '') {
+  if (!base.trim() || !head.trim()) return { ok: false, error: 'apiInputMissing' };
+  try {
+    const report = diffApiContracts(base, head, { mode: 'openapi' });
+    if (report.contractKind !== 'openapi' || report.baseMeta.specVersion === 'JSON Sample Inference') {
+      return { ok: false, error: 'apiInvalidContract' };
+    }
+    return { ok: true, ...report };
+  } catch {
+    return { ok: false, error: 'apiInvalidContract' };
+  }
+}
 
 /**
  * 1. LockShield Unified Runner (`package.json` + `package-lock.json` + `pnpm-lock.yaml` + `Cargo.lock` + `uv.lock` + `poetry.lock`)

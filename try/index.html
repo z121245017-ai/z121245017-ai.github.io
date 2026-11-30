@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; connect-src 'none'">
-  <title>NovaCraft Interactive Sandbox — Try 6 Offline DevSecOps &amp; Data Engines Live</title>
-  <meta name="description" content="Try 6 browser-resident NovaCraft engines live with zero uploads (connect-src 'none'): LockShield, JsonSafe, ZeroLock, SeedMask, QrVault, and PdfVault/PixelVault binary forensics, plus open-source MCP/CLI installs and self-serve Pro checkout.">
+  <title>NovaCraft Interactive Sandbox — Try 7 Offline DevSecOps &amp; Data Engines Live</title>
+  <meta name="description" content="Try 7 browser-resident NovaCraft engines with zero uploads: LockShield, JsonSafe, ZeroLock, SeedMask, QrVault, PdfVault/PixelVault binary forensics, and ApiShield OpenAPI contract comparison.">
   <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
   <link rel="stylesheet" href="./styles.css">
 </head>
@@ -39,11 +39,10 @@
         <span class="pill pill-neutral" data-i18n="glamaBadge">Backed by 21 Open-Source MCP Servers &amp; 16 @v1 GitHub Actions</span>
       </div>
       <h1 data-i18n="heroHeading">Interactive Try-Before-You-Buy Engineering Sandbox</h1>
-      <p class="hero-desc" data-i18n="heroDesc">Test 6 deterministic DevSecOps, database safety, and binary forensic engines directly in browser memory. Load real-world defect samples in one click, install the free MIT CLI/MCP, or unlock the offline batch Pro suite.</p>
+      <p class="hero-desc" data-i18n="heroDesc">Try 7 tools in your browser, including OpenAPI compatibility checks. Load a sample or paste your own input to run an audit locally.</p>
     </section>
 
-    <!-- 6-Tool Selector Grid -->
-    <nav class="tool-rail" id="toolRail" aria-label="6 Interactive Engines"></nav>
+    <nav class="tool-rail" id="toolRail" aria-label="7 interactive engines"></nav>
 
     <!-- Active Workbench Stage -->
     <main class="workbench-card" id="workbenchStage" aria-live="polite">
@@ -56,11 +55,12 @@
         <div class="wb-samples" id="wbSampleBar"></div>
       </div>
 
-      <!-- Text Input Mode (Tools 1..5) -->
+      <!-- Text input workbench -->
       <div class="wb-grid" id="textWorkbenchGrid">
         <div class="wb-pane wb-input-pane">
           <div class="pane-bar">
-            <label for="sandboxTextInput" class="pane-label" id="inputPaneLabel">Input Snippet</label>
+            <label for="sandboxTextInput" class="pane-label" id="inputPaneLabel" data-i18n="inputSnippet">Input snippet</label>
+            <span class="pane-label hidden" id="contractPaneLabel" data-i18n="apiInputLabel">OpenAPI contracts</span>
             <div class="pane-bar-actions">
               <button type="button" class="mini-btn" id="clearInputBtn" data-i18n="clearBtn">Clear</button>
             </div>
@@ -74,6 +74,12 @@
           </div>
 
           <textarea id="sandboxTextInput" class="code-textarea" spellcheck="false"></textarea>
+          <div class="contract-inputs hidden" id="contractInputs">
+            <label class="pane-label" for="apiBaseInput" data-i18n="apiBaseLabel">Baseline · JSON or YAML</label>
+            <textarea id="apiBaseInput" class="code-textarea" spellcheck="false"></textarea>
+            <label class="pane-label" for="apiHeadInput" data-i18n="apiHeadLabel">Candidate · JSON or YAML</label>
+            <textarea id="apiHeadInput" class="code-textarea" spellcheck="false"></textarea>
+          </div>
 
           <div class="pane-footer">
             <span class="local-guarantee" data-i18n="localGuarantee">Runs 100% locally in this browser tab · Network blocked by CSP</span>
@@ -147,28 +153,30 @@
 
       <!-- Right: Pro Offline Commercial Suite & x402 Pay-Per-Call -->
       <div class="conv-card conv-pro">
-        <div class="conv-pro-top">
-          <div>
-            <div class="conv-badge conv-badge-pro" data-i18n="proBadge">Pro Commercial Edition · Self-Serve</div>
-            <h3 id="proCardTitle">Unlock Unlimited Offline Pro Workbench</h3>
+        <div id="toolProOffer">
+          <div class="conv-pro-top">
+            <div>
+              <div class="conv-badge conv-badge-pro" data-i18n="proBadge">Pro Commercial Edition · Self-Serve</div>
+              <h3 id="proCardTitle">Unlock Unlimited Offline Pro Workbench</h3>
+            </div>
+            <div class="price-tag-group">
+              <span class="price-single" id="proSinglePrice">$9.90</span>
+              <span class="price-bundle-hint" data-i18n="bundleHint">or $29.00 All-8 Suite</span>
+            </div>
           </div>
-          <div class="price-tag-group">
-            <span class="price-single" id="proSinglePrice">$9.90</span>
-            <span class="price-bundle-hint" data-i18n="bundleHint">or $29.00 All-8 Suite</span>
+
+          <p class="conv-sub" id="proIncludesText"></p>
+
+          <ul class="pro-feature-list">
+            <li data-i18n="proFeat1">Unlimited multi-file &amp; multi-thousand-row batch processing with .zip archive export</li>
+            <li data-i18n="proFeat2">Signed SHA-256 audit receipts, CycloneDX 1.5 SBOMs, and compliance reports</li>
+            <li data-i18n="proFeat3">Single-file portable HTML studio for air-gapped internal team workstations</li>
+          </ul>
+
+          <div class="pro-cta-row">
+            <button type="button" class="btn btn-primary btn-wide" id="openDrawerMainBtn" data-i18n="openCheckoutBtn">Open Self-Serve Checkout (Base USDC / BSC USDT)</button>
+            <button type="button" class="btn btn-mono" id="openBundleCheckoutBtn" data-i18n="bundleCheckoutBtn">8-in-1 Bundle · $29.00</button>
           </div>
-        </div>
-
-        <p class="conv-sub" id="proIncludesText"></p>
-
-        <ul class="pro-feature-list">
-          <li data-i18n="proFeat1">Unlimited multi-file &amp; multi-thousand-row batch processing with .zip archive export</li>
-          <li data-i18n="proFeat2">Signed SHA-256 audit receipts, CycloneDX 1.5 SBOMs, and compliance reports</li>
-          <li data-i18n="proFeat3">Single-file portable HTML studio for air-gapped internal team workstations</li>
-        </ul>
-
-        <div class="pro-cta-row">
-          <button type="button" class="btn btn-primary btn-wide" id="openDrawerMainBtn" data-i18n="openCheckoutBtn">Open Self-Serve Checkout (Base USDC / BSC USDT)</button>
-          <button type="button" class="btn btn-mono" id="openBundleCheckoutBtn" data-i18n="bundleCheckoutBtn">8-in-1 Bundle · $29.00</button>
         </div>
 
         <div class="x402-strip">
