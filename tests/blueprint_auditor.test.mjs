@@ -11,11 +11,13 @@ const page = readFileSync(new URL('../services/blueprint-auditor.html', import.m
 const moduleSource = page.match(/<script type="module">([\s\S]*?)<\/script>/)[1];
 const presetSource = page.match(/<script type="application\/json" id="blueprint-presets">([\s\S]*?)<\/script>/)[1];
 const presets = JSON.parse(presetSource);
-const presetNames = ['make-risky', 'make-hardened', 'n8n-risky', 'n8n-hardened'];
+const singlePresets = ['make-risky', 'make-hardened', 'n8n-risky', 'n8n-hardened'];
+const batchPreset = 'n8n-legacy-bundle';
+const presetNames = [...singlePresets, batchPreset];
 
 test('each browser preset has the promised rule coverage and review counts', () => {
   assert.deepEqual(Object.keys(presets), presetNames);
-  for (const name of presetNames) {
+  for (const name of singlePresets) {
     const result = auditWorkflow(presets[name]);
     const platform = name.startsWith('n8n') ? 'n8n' : 'make';
     const risky = name.endsWith('-risky');
@@ -28,6 +30,19 @@ test('each browser preset has the promised rule coverage and review counts', () 
     assert.ok(!renderMarkdown(result).includes(marker));
     assert.ok(page.includes('data-preset="' + name + '"'));
   }
+});
+
+test('the synthetic bundle reports workflow positions and versioned upgrades separately from sync risks', () => {
+  const result = auditWorkflow(presets[batchPreset]);
+  assert.equal(result.kind, 'batch');
+  assert.equal(result.summary.workflows, 2);
+  assert.deepEqual(result.workflows.map(({ index }) => index), [1, 2]);
+  assert.equal(result.summary.risk, result.workflows.reduce((sum, { result }) => sum + result.summary.risk, 0));
+  assert.equal(result.upgrade.summary.blockers, result.workflows.reduce((sum, { result }) => sum + result.upgrade.summary.blockers, 0));
+  assert.ok(result.workflows[0].result.upgrade.findings.some(({ rule, version }) => rule === 'U1' && version === '2.0'));
+  assert.ok(result.workflows[1].result.upgrade.findings.some(({ rule, version }) => rule === 'U1' && version === '3.0'));
+  assert.deepEqual(result.upgrade.instanceChecks.map(({ id }) => id), ['backups', 'database', 'container', 'publish']);
+  assert.ok(page.includes('data-preset="' + batchPreset + '"'));
 });
 
 test('the HTML permits only the hashed runner and same-origin code, with network connections disabled', () => {
@@ -62,6 +77,8 @@ function mountPage(clipboard) {
       replaceChildren(...children) { this.children = children; },
       setAttribute() {},
       addEventListener(name, handler) { actions[name] = handler; },
+      focus() {},
+      select() {},
     };
   }
   const buttons = presetNames.map((name) => {
@@ -73,8 +90,9 @@ function mountPage(clipboard) {
   const elements = new Map([...page.matchAll(/\bid="([^"]+)"/g)].map((match) => [match[1], element()]));
   elements.get('blueprint-presets').textContent = presetSource;
   const document = {
+    documentElement: { lang: 'en' },
     getElementById: (id) => elements.get(id),
-    querySelectorAll: () => buttons,
+    querySelectorAll: (selector) => selector === '[data-preset]' ? buttons : [],
     createElement: element,
     createDocumentFragment: element,
     addEventListener() {},
@@ -83,7 +101,7 @@ function mountPage(clipboard) {
     document, navigator: { clipboard }, setTimeout, clearTimeout,
     AuditInputError, MAX_INPUT_BYTES, auditWorkflow, renderMarkdown,
   });
-  return { elements, buttons };
+  return { elements, buttons, document };
 }
 
 test('credential and markup in node text never enter result rows or copied Markdown', async () => {
@@ -133,4 +151,33 @@ test('a late file read cannot replace newer results and oversized files are not 
   assert.equal(read, false);
   assert.equal(elements.get('copy-report').disabled, true);
   assert.match(elements.get('summary').textContent, /up to 2 MiB/);
+});
+
+test('the runner shows the batch totals and the selected workflow, then resets to single Make results', async () => {
+  let copied;
+  const { elements, buttons, document } = mountPage({ async writeText(text) { copied = text; } });
+  const clickPreset = (name) => buttons.find((button) => button.dataset.preset === name).actions.click();
+  clickPreset(batchPreset);
+  assert.equal(elements.get('batch-overview').hidden, false);
+  assert.equal(elements.get('instance-checks').hidden, false);
+  assert.match(elements.get('summary').textContent, /2 workflows.*upgrade blocker/);
+  assert.match(elements.get('upgrade-summary').textContent, /^Workflow 1/);
+  const [, second] = elements.get('batch-workflows').children[0].children;
+  second.children[0].actions.click();
+  assert.match(elements.get('upgrade-summary').textContent, /^Workflow 2/);
+  assert.match(JSON.stringify(elements.get('upgrade-rows').children), /v3\.0/);
+  const locale = elements.get('audit-language');
+  locale.value = 'zh';
+  locale.actions.change();
+  assert.equal(document.documentElement.lang, 'zh-Hans');
+  assert.match(elements.get('summary').textContent, /2 条工作流.*升级阻断/);
+  assert.match(elements.get('upgrade-summary').textContent, /^工作流 2/);
+  await elements.get('copy-report').actions.click();
+  assert.match(copied, /Workflow 1/);
+  assert.match(copied, /Workflow 2/);
+  clickPreset('make-hardened');
+  assert.equal(elements.get('batch-overview').hidden, true);
+  assert.equal(elements.get('upgrade-results').hidden, true);
+  assert.equal(elements.get('instance-checks').hidden, true);
+  assert.match(elements.get('summary').textContent, /^Make/);
 });

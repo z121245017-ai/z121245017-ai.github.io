@@ -12,6 +12,13 @@ const AMOUNT_BASES = new Map([
   ['net', 'net'], ['netamount', 'net'],
   ['fee', 'fee'], ['fees', 'fee'], ['feeamount', 'fee'],
 ]);
+const PROFILE_LABELS = {
+  stripe_balance: 'Stripe Balance Transactions',
+  shopify_orders: 'Shopify Orders',
+  paypal_activity: 'PayPal Activity Download',
+  woocommerce_orders: 'WooCommerce Orders',
+  bank_activity: 'QuickBooks / Xero-style bank activity',
+};
 const WRAPPER_KEYS = new Set(['rows', 'records', 'data', 'orders', 'sales', 'payments', 'transactions', 'results', 'items']);
 const REFUND_STATUSES = new Map([
   ['true', 'refunded'], ['1', 'refunded'], ['refunded', 'refunded'], ['fully_refunded', 'refunded'],
@@ -195,6 +202,94 @@ export function parseExport(text, format = 'auto') {
     throw new ExportInputError('Invalid JSON. Check the export and try again.');
   }
   return { ...parseJsonDocument(document), format: 'json' };
+}
+
+function headerKey(column) {
+  return column.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
+export function detectHeaderProfile(input) {
+  if (input.format !== 'csv') return { status: 'unknown' };
+  const byKey = new Map();
+  for (const column of input.columns) {
+    const key = headerKey(column);
+    if (!key) continue;
+    const variants = byKey.get(key);
+    if (variants) variants.push(column);
+    else byKey.set(key, [column]);
+  }
+  const has = (...keys) => keys.every((key) => byKey.has(key));
+  const any = (...keys) => keys.some((key) => byKey.has(key));
+  const pick = (...keys) => {
+    const found = keys.flatMap((key) => byKey.get(key) ?? []);
+    return found.length === 1 ? found[0] : null;
+  };
+  const matches = [];
+  const stripeItemized = has('balancetransactionid', 'gross', 'fee', 'net', 'currency', 'reportingcategory');
+  const stripeDashboard = any('id', 'source') && has('amount', 'fee', 'net', 'currency', 'type', 'createdutc');
+  if (stripeItemized || stripeDashboard) matches.push('stripe_balance');
+  if (has('name', 'currency', 'financialstatus', 'createdat') && any('total', 'subtotal')) matches.push('shopify_orders');
+  if (has('transactionid', 'gross', 'fee', 'net', 'currency', 'status', 'type')) matches.push('paypal_activity');
+  if (any('orderid', 'ordernumber') && any('ordertotal', 'total') && any('ordercurrency', 'currency') &&
+      has('orderdate', 'status')) matches.push('woocommerce_orders');
+  const bankAmount = has('amount');
+  const bankSplit = has('debit', 'credit');
+  if (!matches.length && has('date') && any('description', 'name', 'payee') && (bankAmount || bankSplit)) {
+    matches.push('bank_activity');
+  }
+  if (!matches.length) return { status: 'unknown' };
+  const id = matches[0];
+  const competing = matches.length > 1 || [...byKey.values()].some((columns) => columns.length > 1) ||
+    (id === 'stripe_balance' && (has('gross', 'amount') || has('balancetransactionid', 'id'))) ||
+    (id === 'woocommerce_orders' && (has('ordertotal', 'total') || has('ordercurrency', 'currency'))) ||
+    (id === 'bank_activity' && bankAmount && bankSplit);
+  if (competing) return { status: 'ambiguous', candidates: matches };
+  const notes = ['Verify that both exports use the same type of ID.'];
+  const suggestions = { id: null, amount: null, currency: pick('currency'), refund: null };
+  let columns;
+  if (id === 'stripe_balance') {
+    suggestions.id = pick('balancetransactionid', 'id');
+    suggestions.amount = pick('gross', 'amount');
+    columns = { fee: pick('fee'), net: pick('net'), status: pick('type') ?? pick('reportingcategory'), reference: pick('sourceid', 'source') };
+    notes.push('Source identifies a related object. Select a balance transaction ID for matching.');
+  } else if (id === 'shopify_orders') {
+    suggestions.id = pick('name');
+    suggestions.amount = pick('total');
+    suggestions.refund = pick('financialstatus');
+    columns = { status: suggestions.refund, subtotal: pick('subtotal'), refundedAmount: pick('refundedamount') };
+    notes.push('Prepare one complete row per order before comparing an export with extra line items.');
+  } else if (id === 'paypal_activity') {
+    suggestions.id = pick('transactionid');
+    suggestions.amount = pick('gross');
+    columns = { fee: pick('fee'), net: pick('net'), status: pick('status'), reference: pick('referencetxnid') };
+    notes.push('Confirm order refund state separately from Activity Status and Type.');
+  } else if (id === 'woocommerce_orders') {
+    suggestions.id = pick('orderid') ?? pick('ordernumber');
+    suggestions.amount = pick('ordertotal', 'total');
+    suggestions.currency = pick('ordercurrency', 'currency');
+    columns = { status: pick('status'), reference: has('orderid') ? pick('ordernumber') : null };
+    notes.push('Confirm payment refund state separately from Order Status.');
+  } else {
+    suggestions.id = pick('transactionid');
+    suggestions.amount = pick('amount');
+    columns = { debit: pick('debit'), credit: pick('credit') };
+    notes.push('Confirm the basis of Amount. Convert Debit and Credit to a signed amount with your account convention.');
+  }
+  return {
+    status: 'detected', id, label: PROFILE_LABELS[id], suggestions,
+    columns: Object.fromEntries(Object.entries(columns).filter(([, column]) => column !== null)),
+    notes,
+  };
+}
+
+function describeHeaderProfiles(source, table, sourceMapping, tableMapping) {
+  const sourceProfile = detectHeaderProfile(source);
+  const tableProfile = detectHeaderProfile(table);
+  if (sourceProfile.status === 'unknown' && tableProfile.status === 'unknown') return null;
+  return {
+    source: { ...sourceProfile, used: sourceMapping.fields },
+    table: { ...tableProfile, used: tableMapping.fields },
+  };
 }
 
 function decimalFromText(text, unitScale = 0) {
@@ -468,6 +563,7 @@ export function reconcile(source, table, mapping) {
   if (dimensions.id === 'BLOCKED') status = 'BLOCKED';
   else if (COMPARISONS.some((field) => dimensions[field] !== 'COMPARED')) status = 'PARTIAL';
   const basis = compareAmountBases(source, table, sourceMapping, tableMapping, drift);
+  const headerProfiles = describeHeaderProfiles(source, table, sourceMapping, tableMapping);
   return {
     status,
     dimensions,
@@ -484,6 +580,7 @@ export function reconcile(source, table, mapping) {
       orphan: summarizeAmounts(orphan, to.amounts),
     },
     ...(basis ? { amountBasis: basis } : {}),
+    ...(headerProfiles ? { headerProfiles } : {}),
   };
 }
 
@@ -531,6 +628,22 @@ export function renderMarkdown(result) {
     '',
     'Duplicate totals count rows after the first occurrence within each ID. Amounts without currency evidence do not enter totals.',
   ];
+  if (result.headerProfiles) {
+    lines.push('', '## CSV header profiles', '');
+    for (const side of ['source', 'table']) {
+      const profile = result.headerProfiles[side];
+      const label = side === 'source' ? 'Source A' : 'Destination B';
+      const detail = profile.status === 'detected' ? profile.label : profile.status === 'ambiguous'
+        ? 'Ambiguous (' + profile.candidates.map((id) => PROFILE_LABELS[id]).join(', ') + ')' : 'No profile detected';
+      const fieldList = (fields) => Object.entries(fields).map(([key, column]) => key + ' → ' + markdownText(column)).join(', ');
+      lines.push('- ' + label + ' · ' + detail + '. Used: ' + fieldList(profile.used) + '.');
+      if (profile.status === 'detected') {
+        lines.push('  - Suggested: ' + fieldList(profile.suggestions) + '.');
+        if (Object.keys(profile.columns).length) lines.push('  - Related columns: ' + fieldList(profile.columns) + '.');
+        for (const note of profile.notes) lines.push('  - ' + note);
+      }
+    }
+  }
   if (result.amountBasis) {
     const { source, table, feeMatches: matches } = result.amountBasis;
     lines.push('', '## Amount basis check', '',

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import {
   ExportInputError, MAX_EXPORT_BYTES, PRESETS, buildBackfillCsv,
-  parseExport, reconcile, renderMarkdown,
+  detectHeaderProfile, parseExport, reconcile, renderMarkdown,
 } from '../services/reconcile_diff_core.mjs';
 
 const fields = { id: 'id', amount: 'amount', currency: 'currency', refund: 'refund' };
@@ -57,6 +57,66 @@ function monetaryComparison(value, expectedAmount, { format, currency = 'USD', s
     { source: { ...fields, amount_format: format, amount_scale: scale }, table: fields },
   );
 }
+
+test('documented CSV shapes suggest columns without assigning payment semantics', () => {
+  const cases = [
+    ['balance_transaction_id,source_id,gross,fee,net,currency,reporting_category', 'stripe_balance',
+      { id: 'balance_transaction_id', amount: 'gross', currency: 'currency', refund: null },
+      { fee: 'fee', net: 'net', status: 'reporting_category', reference: 'source_id' }],
+    ['Name,Total,Subtotal,Financial Status,Currency,Created at,Refunded Amount', 'shopify_orders',
+      { id: 'Name', amount: 'Total', currency: 'Currency', refund: 'Financial Status' },
+      { status: 'Financial Status', subtotal: 'Subtotal', refundedAmount: 'Refunded Amount' }],
+    ['Transaction ID,Gross,Fee,Net,Currency,Status,Type,Reference Txn ID', 'paypal_activity',
+      { id: 'Transaction ID', amount: 'Gross', currency: 'Currency', refund: null },
+      { fee: 'Fee', net: 'Net', status: 'Status', reference: 'Reference Txn ID' }],
+    ['order_id,order_number,order_total,status,order_currency,order_date', 'woocommerce_orders',
+      { id: 'order_id', amount: 'order_total', currency: 'order_currency', refund: null },
+      { status: 'status', reference: 'order_number' }],
+    ['Date,Description,Amount,Transaction ID,Currency', 'bank_activity',
+      { id: 'Transaction ID', amount: 'Amount', currency: 'Currency', refund: null }, {}],
+  ];
+  for (const [csv, id, suggestions, columns] of cases) {
+    const detected = detectHeaderProfile(parseExport('\uFEFF' + csv));
+    assert.equal(detected.status, 'detected', csv);
+    assert.equal(detected.id, id);
+    assert.deepEqual(detected.suggestions, suggestions);
+    assert.deepEqual(detected.columns, columns);
+  }
+});
+
+test('ambiguous or insufficient identity and amount headers cannot silently supply a mapping', () => {
+  const detect = (line) => detectHeaderProfile(parseExport(line));
+  const stripe = detect('Source,Amount,Fee,Net,Currency,Type,Created (UTC)');
+  assert.equal(stripe.id, 'stripe_balance');
+  assert.equal(stripe.suggestions.id, null);
+  const shop = detect('Name,Subtotal,Currency,Financial Status,Created at');
+  assert.equal(shop.id, 'shopify_orders');
+  assert.equal(shop.suggestions.amount, null);
+  const bank = detect('Date,Description,Debit,Credit');
+  assert.equal(bank.suggestions.id, null);
+  assert.equal(bank.suggestions.amount, null);
+  assert.equal(detect('Date,Description,Amount,Debit,Credit').status, 'ambiguous');
+  assert.equal(detect('Order ID,order_id,order_total,status,order_currency,order_date').status, 'ambiguous');
+  assert.equal(detect('order_id,order_total,total,status,order_currency,order_date').status, 'ambiguous');
+  const conflict = detect('Name,Total,Financial Status,Created at,Currency,Transaction ID,Gross,Fee,Net,Status,Type');
+  assert.deepEqual(conflict, { status: 'ambiguous', candidates: ['shopify_orders', 'paypal_activity'] });
+  assert.equal(detect('Order,Unknown Column').status, 'unknown');
+});
+
+test('profile evidence remains separate from explicit mapping and does not merge Shopify line items', () => {
+  const source = 'Name,Total,Subtotal,Financial Status,Currency,Created at,Refunded Amount\n'
+    + '#1001,42,32,paid,USD,2026-11-28,0\n#1001,,,,,,';
+  const target = header + '#1001,42,USD,paid';
+  const result = compare(source, target, {
+    source: { id: 'Name', amount: 'Subtotal', currency: 'Currency', refund: 'Financial Status' }, table: fields,
+  });
+  assert.equal(result.status, 'BLOCKED');
+  assert.equal(result.headerProfiles.source.suggestions.amount, 'Total');
+  assert.equal(result.headerProfiles.source.used.amount, 'Subtotal');
+  assert.equal(result.headerProfiles.table.status, 'unknown');
+  assert.equal(result.buckets.MISSING_IN_TABLE.length, 0);
+  assert.match(renderMarkdown(result), /CSV header profiles[\s\S]*Used:.*amount → Subtotal/);
+});
 
 test('accounting affixes and explicit separator styles preserve exact units', () => {
   const examples = [

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-4U5upSHBtcCHeC1tmNPxOF7bRqX/zSdzkZCdF/oA4Rg='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-KIkDzXH4PMk3QNTGjDIyyDPkfXdqmemxqcY1ZYHant0='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none';">
   <meta name="description" content="Compare source orders with a destination table in your browser. Identify missing, duplicate, and mismatched transactions with zero uploads.">
   <link rel="icon" href="data:,">
   <title>Transaction Reconciliation Diff | NovaCraft Studio</title>
@@ -89,6 +89,24 @@
       background: var(--deep);
     }
     .drop-zone[data-dragging="true"] { border-color: var(--accent); background: #10263a; }
+    .profile-card {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: var(--deep);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow-wrap: anywhere;
+    }
+    .profile-heading { color: var(--text); font-size: 14px; font-weight: 700; margin: 0; }
+    .profile-card[data-state="ambiguous"] .profile-heading { color: var(--notice); }
+    .profile-card p, .profile-card ul { margin: 5px 0 0; }
+    .profile-card ul { padding-inline-start: 18px; }
+    .profile-map { margin: 7px 0; font-size: 13px; }
+    .profile-map > div { display: grid; grid-template-columns: minmax(0, 72px) minmax(0, 1fr); gap: 7px; }
+    .profile-map dt { font-weight: 650; color: var(--text); }
+    .profile-map dd { margin: 0; }
+    .profile-map .selected-column { color: var(--text); }
+    .profile-card button { margin-top: 8px; }
     .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px 10px; }
     .field-wide { grid-column: 1 / -1; }
     label { display: block; min-width: 0; font-size: 14px; }
@@ -221,6 +239,14 @@
           <label>Paste source CSV, JSON or JSONL
             <textarea id="source-text" autocomplete="off" spellcheck="false" aria-describedby="source-status"></textarea>
           </label>
+          <aside class="profile-card" id="source-profile" aria-labelledby="source-profile-heading" hidden>
+            <p class="profile-heading" id="source-profile-heading" role="status"></p>
+            <p class="hint" id="source-profile-detail"></p>
+            <dl class="profile-map" id="source-profile-mapping" hidden></dl>
+            <p class="hint" id="source-profile-columns" hidden></p>
+            <ul class="hint" id="source-profile-notes" hidden></ul>
+            <button type="button" id="source-apply-profile" hidden>Use source suggestions</button>
+          </aside>
           <div class="field-grid">
             <label>Format
               <select id="source-format">
@@ -267,6 +293,14 @@
           <label>Paste destination CSV, JSON or JSONL
             <textarea id="table-text" autocomplete="off" spellcheck="false" aria-describedby="table-status"></textarea>
           </label>
+          <aside class="profile-card" id="table-profile" aria-labelledby="table-profile-heading" hidden>
+            <p class="profile-heading" id="table-profile-heading" role="status"></p>
+            <p class="hint" id="table-profile-detail"></p>
+            <dl class="profile-map" id="table-profile-mapping" hidden></dl>
+            <p class="hint" id="table-profile-columns" hidden></p>
+            <ul class="hint" id="table-profile-notes" hidden></ul>
+            <button type="button" id="table-apply-profile" hidden>Use destination suggestions</button>
+          </aside>
           <div class="field-grid">
             <label>Format
               <select id="table-format">
@@ -303,7 +337,7 @@
         </section>
       </div>
 
-      <p class="status" id="mapping-hint">Pick matching ID columns on both sides. Set the scale to 2 for amounts in cents, or 0 for amounts already in currency units.</p>
+      <p class="status" id="mapping-hint">Choose IDs that refer to the same kind of transaction. Only map refund status when its meaning is known. Set the scale to 2 for amounts in cents, or 0 for amounts already in currency units.</p>
       <p class="hint" id="amount-format-hint">Select the decimal separator for each CSV if Auto blocks an ambiguous amount such as 1,234. Keep Auto for JSON and JSONL. Select Gross, Net or Fee columns according to what you want to compare.</p>
       <div class="actions status">
         <button type="button" class="primary" id="run-reconcile">Compare exports</button>
@@ -379,12 +413,21 @@
   </div>
   <script type="module">
     import {
-      ExportInputError, MAX_EXPORT_BYTES, PRESETS, buildBackfillCsv, parseExport, reconcile, renderMarkdown,
+      ExportInputError, MAX_EXPORT_BYTES, PRESETS, buildBackfillCsv, detectHeaderProfile, parseExport, reconcile, renderMarkdown,
     } from './reconcile_diff_core.mjs';
 
     const byId = (id) => document.getElementById(id);
     const fields = ['id', 'amount', 'currency', 'refund'];
     const fieldLabels = { id: 'Order ID', amount: 'Amount', currency: 'Currency', refund: 'Refund' };
+    const profileLabels = {
+      stripe_balance: 'Stripe Balance Transactions', shopify_orders: 'Shopify Orders',
+      paypal_activity: 'PayPal Activity Download', woocommerce_orders: 'WooCommerce Orders',
+      bank_activity: 'QuickBooks / Xero-style bank activity',
+    };
+    const extraColumnLabels = {
+      fee: 'Fee', net: 'Net', status: 'Status or type', reference: 'Reference', subtotal: 'Subtotal',
+      refundedAmount: 'Refunded amount', debit: 'Debit', credit: 'Credit',
+    };
     const columnHints = {
       id: ['orderid', 'saleid', 'paymentid', 'chargeid', 'transactionid', 'id'],
       amount: ['amount', 'total', 'totalprice', 'saleamount', 'amountcents', 'price', 'gross'],
@@ -408,6 +451,13 @@
       file: byId(name + '-file'),
       drop: byId(name + '-drop'),
       status: byId(name + '-status'),
+      profile: byId(name + '-profile'),
+      profileHeading: byId(name + '-profile-heading'),
+      profileDetail: byId(name + '-profile-detail'),
+      profileMapping: byId(name + '-profile-mapping'),
+      profileColumns: byId(name + '-profile-columns'),
+      profileNotes: byId(name + '-profile-notes'),
+      applyProfile: byId(name + '-apply-profile'),
       selectors: Object.fromEntries(fields.map((field) => [field, byId(name + '-' + field)])),
       generation: 0,
       selections: {},
@@ -451,6 +501,61 @@
       side.status.dataset.error = String(error);
     }
 
+    function hideProfile(side) {
+      side.profile.hidden = true;
+      delete side.profile.dataset.state;
+      side.applyProfile.disabled = true;
+    }
+
+    function renderProfile(side) {
+      const profile = side.parsedText === side.text.value && side.parsedFormat === side.format.value
+        ? side.detection : undefined;
+      if (!profile) {
+        hideProfile(side);
+        return;
+      }
+      side.profile.hidden = false;
+      side.profile.dataset.state = profile.status;
+      const detected = profile.status === 'detected';
+      side.profileMapping.hidden = !detected;
+      side.profileColumns.hidden = true;
+      side.profileNotes.hidden = true;
+      side.applyProfile.hidden = !detected;
+      side.applyProfile.disabled = true;
+
+      if (!detected) {
+        const candidates = profile.candidates?.map((id) => profileLabels[id] ?? id);
+        side.profileHeading.textContent = candidates?.length
+          ? 'Ambiguous CSV profile · ' + candidates.join(', ')
+          : 'No matching CSV profile';
+        side.profileDetail.textContent = 'Choose the columns for this export below.';
+        return;
+      }
+
+      side.profileHeading.textContent = 'Detected profile · ' + profile.label;
+      side.profileDetail.textContent = 'Review the suggestions before applying them. Your selected columns determine the comparison.';
+      const mappings = fields.map((field) => {
+        const row = document.createElement('div');
+        const selected = side.selectors[field].value || '—';
+        const suggestion = profile.suggestions[field] || '—';
+        const values = textElement('dd', 'Suggested ' + suggestion + ' · ');
+        const current = textElement('strong', 'Selected ' + selected);
+        current.className = 'selected-column';
+        values.append(current);
+        row.append(textElement('dt', fieldLabels[field]), values);
+        return row;
+      });
+      side.profileMapping.replaceChildren(...mappings);
+
+      const extra = Object.entries(profile.columns).map(([role, column]) => (extraColumnLabels[role] ?? role) + ' → ' + column);
+      side.profileColumns.hidden = extra.length === 0;
+      side.profileColumns.textContent = extra.join(' · ');
+      side.profileNotes.hidden = profile.notes.length === 0;
+      side.profileNotes.replaceChildren(...profile.notes.map((note) => textElement('li', note)));
+      side.applyProfile.disabled = fields.every((field) =>
+        !profile.suggestions[field] || side.selectors[field].value === profile.suggestions[field]);
+    }
+
     function suggestColumn(columns, field) {
       const normalized = columns.map((column) => column.toLowerCase().replace(/[^a-z0-9]/g, ''));
       for (const hint of columnHints[field]) {
@@ -460,7 +565,8 @@
       return '';
     }
 
-    function setColumns(side, columns) {
+    function setColumns(side, parsed) {
+      const columns = parsed?.columns ?? [];
       for (const field of fields) {
         const select = side.selectors[field];
         const placeholder = textElement('option', field === 'id' ? 'Select a column' : 'Do not compare');
@@ -475,14 +581,9 @@
         select.replaceChildren(options);
         select.disabled = columns.length === 0;
         const previous = side.selections[field];
-        if (previous === '' || columns.includes(previous)) {
-          select.value = previous;
-        } else if (previous === undefined) {
-          select.value = suggestColumn(columns, field);
-        }
-        if (columns.length && (previous === undefined || previous !== select.value)) {
-          side.selections[field] = select.value;
-        }
+        const inferJsonColumn = previous === undefined && parsed && parsed.format !== 'csv';
+        select.value = columns.includes(previous) ? previous : inferJsonColumn ? suggestColumn(columns, field) : '';
+        if (columns.length) side.selections[field] = select.value;
       }
     }
 
@@ -491,10 +592,15 @@
       if (side.reading || side.fileError) return;
       const text = side.text.value;
       const format = side.format.value;
-      if (side.parsed && side.parsedText === text && side.parsedFormat === format) return side.parsed;
+      if (side.parsed && side.parsedText === text && side.parsedFormat === format) {
+        renderProfile(side);
+        return side.parsed;
+      }
       side.parsed = undefined;
+      side.detection = undefined;
       if (!text.trim()) {
-        setColumns(side, []);
+        setColumns(side);
+        hideProfile(side);
         setSideStatus(side, 'Maximum 2 MiB.');
         return;
       }
@@ -503,22 +609,37 @@
           throw new ExportInputError('Choose or paste an export up to 2 MiB.');
         }
         const parsed = parseExport(text, format);
+        const columnsChanged = side.lastColumns && (side.lastFormat !== parsed.format ||
+          side.lastColumns.length !== parsed.columns.length ||
+          side.lastColumns.some((column, index) => column !== parsed.columns[index]));
+        if (parsed.format === 'csv' && columnsChanged) side.selections = {};
+        side.lastColumns = parsed.columns;
+        side.lastFormat = parsed.format;
         side.parsed = parsed;
         side.parsedText = text;
         side.parsedFormat = format;
-        setColumns(side, parsed.columns);
+        if (parsed.format === 'csv') side.detection = detectHeaderProfile(parsed);
+        setColumns(side, parsed);
+        renderProfile(side);
         setSideStatus(side, parsed.rows.length + ' rows · ' + parsed.columns.length + ' columns');
         return parsed;
       } catch (error) {
-        setColumns(side, []);
+        setColumns(side);
+        hideProfile(side);
         setSideStatus(side, error instanceof ExportInputError ? error.message : 'This export could not be read.', true);
       }
     }
 
-    function handleInput(side) {
+    function handleInput(side, replaceInput = false) {
       side.generation += 1;
       side.reading = false;
       side.fileError = false;
+      if (replaceInput) {
+        side.selections = {};
+        side.parsed = undefined;
+        side.lastColumns = undefined;
+      }
+      hideProfile(side);
       showPreset();
       resetResult();
       clearTimeout(side.timer);
@@ -713,7 +834,10 @@
       side.fileError = true;
       side.text.value = '';
       side.selections = {};
-      setColumns(side, []);
+      side.parsed = undefined;
+      side.lastColumns = undefined;
+      setColumns(side);
+      hideProfile(side);
       showPreset();
       resetResult();
       if (files.length !== 1 || files[0].size > MAX_EXPORT_BYTES) {
@@ -745,6 +869,7 @@
         side.reading = false;
         side.fileError = false;
         side.parsed = undefined;
+        side.lastColumns = undefined;
         side.text.value = preset?.[side.name + 'Text'] ?? '';
         side.format.value = preset?.[side.name + 'Format'] ?? 'auto';
         side.amountFormat.value = preset?.mapping[side.name].amount_format ?? 'auto';
@@ -763,6 +888,19 @@
     }
 
     for (const side of Object.values(sides)) {
+      side.applyProfile.addEventListener('click', () => {
+        if (side.profile.hidden || side.detection?.status !== 'detected' ||
+          side.parsedText !== side.text.value || side.parsedFormat !== side.format.value) return;
+        for (const field of fields) {
+          const column = side.detection.suggestions[field];
+          if (!column) continue;
+          side.selectors[field].value = column;
+          side.selections[field] = column;
+        }
+        showPreset();
+        resetResult();
+        renderProfile(side);
+      });
       byId(side.name + '-choose').addEventListener('click', () => side.file.click());
       side.file.addEventListener('change', () => {
         const files = Array.from(side.file.files);
@@ -786,6 +924,7 @@
           side.selections[field] = side.selectors[field].value;
           showPreset();
           resetResult();
+          renderProfile(side);
         });
       }
       side.scale.addEventListener('input', () => {
@@ -796,7 +935,7 @@
         showPreset();
         resetResult();
       });
-      side.text.addEventListener('input', () => handleInput(side));
+      side.text.addEventListener('input', (event) => handleInput(side, ['insertFromPaste', 'insertFromDrop'].includes(event.inputType)));
       side.format.addEventListener('change', () => handleInput(side));
     }
 
