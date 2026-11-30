@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-F4npf5T26abe3CZ66ufTyzFvGYGrpVDkhu3Hvxp231s='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none';">
+  <meta name="description" content="Review Make and n8n workflow exports for five sync risks in your browser. Files stay in this tab.">
+  <link rel="icon" href="data:,">
+  <title>Workflow Blueprint Auditor | NovaCraft Studio</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1019;
+      --surface: #121926;
+      --deep: #0f1520;
+      --border: #293a54;
+      --text: #e7eef8;
+      --muted: #a4b3ca;
+      --accent: #38bdf8;
+      --risk: #fca5a5;
+      --review: #fcd34d;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 15px/1.56 ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .wrap { width: min(940px, 100% - 40px); margin-inline: auto; padding-bottom: 48px; }
+    .topbar {
+      min-height: 66px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { color: var(--text); font-weight: 750; text-decoration: none; }
+    .topbar > a:last-child { color: var(--muted); }
+    a { color: var(--accent); text-underline-offset: 3px; }
+    a:hover { color: var(--text); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .intro { margin: 30px 0 24px; }
+    h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.09; letter-spacing: -.035em; margin: 0 0 10px; }
+    h2 { font-size: 20px; line-height: 1.25; margin: 0 0 8px; }
+    p { margin: 0; color: var(--muted); }
+    .intro p { max-width: 62ch; font-size: 16px; }
+    .section { margin-top: 24px; }
+
+    fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+    legend { padding: 0; margin-bottom: 8px; font-weight: 650; }
+    .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    button {
+      min-height: 44px;
+      padding: 8px 13px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--deep);
+      color: var(--text);
+      font: inherit;
+      font-weight: 620;
+      cursor: pointer;
+    }
+    button:hover:not(:disabled), button[aria-pressed="true"] { border-color: var(--accent); }
+    button[aria-pressed="true"] { background: #10263a; }
+    button:disabled { opacity: .6; cursor: not-allowed; }
+    .primary { border-color: var(--accent); background: var(--accent); color: #08101a; }
+    .primary:hover:not(:disabled) { background: #7dd3fc; }
+
+    .drop-zone {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px 16px;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      margin-top: 14px;
+      padding: 11px 13px;
+      background: var(--deep);
+    }
+    .drop-zone[data-dragging="true"] { border-color: var(--accent); background: #10263a; }
+    .drop-zone strong { color: var(--text); font-weight: 650; }
+    details { margin-top: 8px; }
+    summary { width: fit-content; padding: 7px 3px; cursor: pointer; color: var(--accent); }
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 122px;
+      margin: 8px 0 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--deep);
+      color: var(--text);
+      font: 13px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;
+      resize: vertical;
+    }
+
+    .result-head { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 9px; }
+    .status { margin-top: 6px; font-size: 14px; font-variant-numeric: tabular-nums; }
+    .status[data-error="true"] { color: var(--risk); }
+    .status-line { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; }
+    .status-line output { color: var(--text); }
+    .status-line output[data-verdict="RISK_FOUND"] { color: var(--risk); }
+    .status-line output[data-verdict="MANUAL_REVIEW"] { color: var(--review); }
+    table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+      margin-top: 12px;
+      background: var(--surface);
+      font-size: 14px;
+    }
+    col.rule { width: 146px; }
+    col.location { width: 26%; }
+    col.action { width: 30%; }
+    th, td { padding: 11px 12px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+    thead { background: var(--deep); border-bottom: 1px solid var(--border); }
+    thead th { color: var(--muted); font-size: 13px; }
+    tbody tr + tr { border-top: 1px solid var(--border); }
+    tbody th { font-weight: 700; }
+    .finding-status { display: block; font-size: 12px; font-weight: 750; }
+    .finding-status[data-status="RISK"] { color: var(--risk); }
+    .finding-status[data-status="MANUAL_REVIEW"] { color: var(--review); }
+    .node-ref { display: block; margin-top: 3px; color: var(--muted); font-size: 12px; }
+    .pilot { border: 1px solid var(--border); border-radius: 8px; padding: 16px; background: var(--surface); }
+    .pilot p { max-width: 72ch; }
+    .pilot .actions { margin-top: 10px; gap: 7px 16px; }
+    #copy-state { margin-top: 5px; font-size: 13px; }
+    #copy-state:empty { display: none; }
+
+    @media (max-width: 620px) {
+      .wrap { width: calc(100% - 28px); }
+      .topbar { min-height: 56px; }
+      .intro { margin: 25px 0 18px; }
+      table, tbody, tbody th, tbody td { display: block; }
+      colgroup { display: none; }
+      thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 5px 12px; padding: 11px 12px; }
+      tbody th, tbody td { padding: 0; }
+      tbody td.evidence, tbody td.recommendation { grid-column: 1 / -1; }
+      tbody td.recommendation { color: var(--muted); }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="../">NovaCraft Studio</a>
+      <a href="./workflow-acceptance.html">Pilot scope</a>
+    </header>
+    <main>
+      <div class="intro">
+        <h1>Workflow blueprint auditor</h1>
+        <p>Check a Make or n8n export for duplicate writes, missing error handling, sync loops, literal credentials, and incomplete pagination. Your export stays in this browser tab.</p>
+      </div>
+      <noscript><p>Enable JavaScript to audit an export in this browser.</p></noscript>
+
+      <section aria-label="Blueprint input">
+        <fieldset>
+          <legend>Load a synthetic sample</legend>
+          <div class="actions">
+            <button type="button" data-preset="make-risky" aria-pressed="false">Make · risks</button>
+            <button type="button" data-preset="make-hardened" aria-pressed="false">Make · hardened</button>
+            <button type="button" data-preset="n8n-risky" aria-pressed="false">n8n · risks</button>
+            <button type="button" data-preset="n8n-hardened" aria-pressed="false">n8n · hardened</button>
+          </div>
+        </fieldset>
+
+        <div class="drop-zone" id="drop-zone">
+          <p><strong>Drop a workflow export</strong> · One JSON file up to 2 MiB</p>
+          <button type="button" id="choose-file">Choose JSON file</button>
+          <input type="file" id="blueprint-file" accept=".json,application/json" hidden>
+        </div>
+        <details id="paste-panel">
+          <summary>Paste JSON</summary>
+          <label for="blueprint-input">Workflow export</label>
+          <textarea id="blueprint-input" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Paste a Make blueprint or n8n workflow export"></textarea>
+          <div class="actions">
+            <button type="button" class="primary" id="run-audit">Audit JSON</button>
+            <button type="button" id="clear-input">Clear input</button>
+          </div>
+        </details>
+      </section>
+
+      <section class="section" id="results" aria-labelledby="results-heading">
+        <div class="result-head">
+          <div>
+            <h2 id="results-heading">Audit results</h2>
+            <p id="run-context"></p>
+          </div>
+          <button type="button" id="copy-report" disabled>Copy Markdown</button>
+        </div>
+        <p class="status status-line" id="report-status" role="status">
+          <output id="verdict"></output>
+          <span id="summary">Choose a sample or provide an export to get started.</span>
+        </p>
+        <p id="copy-state" aria-live="polite"></p>
+        <table id="results-table" role="table" aria-labelledby="results-heading" hidden>
+          <colgroup><col class="rule"><col class="location"><col><col class="action"></colgroup>
+          <thead role="rowgroup">
+            <tr role="row">
+              <th scope="col" role="columnheader">Rule</th>
+              <th scope="col" role="columnheader">Node or module</th>
+              <th scope="col" role="columnheader">Observed evidence</th>
+              <th scope="col" role="columnheader">Suggested action</th>
+            </tr>
+          </thead>
+          <tbody id="result-rows" role="rowgroup"></tbody>
+        </table>
+        <textarea id="copy-fallback" readonly hidden aria-label="Markdown report for manual copy"></textarea>
+      </section>
+    </main>
+    <footer class="section pilot" aria-labelledby="pilot-heading">
+      <h2 id="pilot-heading">$59 workflow acceptance pilot</h2>
+      <p>The audit checks exported configuration. Confirm retries, duplicate events and actual writes in an authorized test environment. The pilot covers four checks for one workflow and one re-check after a fix.</p>
+      <div class="actions">
+        <a href="./workflow-acceptance.html">Pilot scope</a>
+        <a href="./workflow-checker.html">Try the four-check demo</a>
+        <a href="mailto:z121245017@gmail.com?subject=Workflow%20acceptance%20pilot">Email z121245017@gmail.com</a>
+      </div>
+    </footer>
+  </div>
+
+  <script type="application/json" id="blueprint-presets">{"make-risky":"{\n  \"response\": {\n    \"blueprint\": {\n      \"name\": \"Make order sync (risky)\",\n      \"flow\": [\n        {\n          \"id\": 1,\n          \"module\": \"airtable:WatchRecords\",\n          \"version\": 3,\n          \"parameters\": {\n            \"__IMTCONN__\": 0\n          },\n          \"mapper\": {\n            \"base\": \"appSyntheticBase\",\n            \"table\": \"tblSyntheticIncoming\",\n            \"triggerField\": \"Last Modified Time\",\n            \"limit\": 100\n          },\n          \"metadata\": {\n            \"designer\": {\n              \"x\": 150,\n              \"y\": 0,\n              \"name\": \"Watch incoming orders\"\n            }\n          }\n        },\n        {\n          \"id\": 2,\n          \"module\": \"builtin:BasicRouter\",\n          \"version\": 1,\n          \"parameters\": {},\n          \"mapper\": {},\n          \"metadata\": {\n            \"designer\": {\n              \"x\": 300,\n              \"y\": 0,\n              \"name\": \"Route order sync and reconciliation\"\n            }\n          },\n          \"routes\": [\n            {\n              \"flow\": [\n                {\n                  \"id\": 3,\n                  \"module\": \"airtable:ActionCreateRecord\",\n                  \"version\": 3,\n                  \"parameters\": {\n                    \"__IMTCONN__\": 0\n                  },\n                  \"mapper\": {\n                    \"base\": \"appSyntheticBase\",\n                    \"table\": \"tblSyntheticIncoming\",\n                    \"record\": {\n                      \"Order ID\": \"{{1.Order ID}}\"\n                    }\n                  },\n                  \"metadata\": {\n                    \"designer\": {\n                      \"x\": 450,\n                      \"y\": 0,\n                      \"name\": \"Create a row in the watched table\"\n                    }\n                  }\n                }\n              ]\n            },\n            {\n              \"flow\": [\n                {\n                  \"id\": 5,\n                  \"module\": \"http:ActionSendData\",\n                  \"version\": 3,\n                  \"parameters\": {\n                    \"handleErrors\": true\n                  },\n                  \"mapper\": {\n                    \"url\": \"https://orders.example.invalid/api/orders\",\n                    \"method\": \"get\",\n                    \"headers\": [\n                      {\n                        \"name\": \"Authorization\",\n                        \"value\": \"Bearer fixture-only-make-auth-marker\"\n                      }\n                    ],\n                    \"qs\": [],\n                    \"useQuerystring\": false,\n                    \"parseResponse\": true\n                  },\n                  \"metadata\": {\n                    \"designer\": {\n                      \"x\": 750,\n                      \"y\": 0,\n                      \"name\": \"Fetch orders\"\n                    }\n                  }\n                }\n              ]\n            }\n          ]\n        }\n      ],\n      \"metadata\": {\n        \"version\": 1,\n        \"scenario\": {\n          \"dlq\": false,\n          \"sequential\": false\n        }\n      }\n    },\n    \"scheduling\": {\n      \"type\": \"interval\",\n      \"interval\": 15\n    }\n  }\n}\n","make-hardened":"{\n  \"response\": {\n    \"blueprint\": {\n      \"name\": \"Make order sync (hardened)\",\n      \"flow\": [\n        {\n          \"id\": 1,\n          \"module\": \"airtable:WatchRecords\",\n          \"version\": 3,\n          \"parameters\": {\n            \"__IMTCONN__\": 0\n          },\n          \"mapper\": {\n            \"base\": \"appSyntheticBase\",\n            \"table\": \"tblSyntheticIncoming\",\n            \"triggerField\": \"Last Modified Time\",\n            \"limit\": 100\n          },\n          \"metadata\": {\n            \"designer\": {\n              \"x\": 150,\n              \"y\": 0,\n              \"name\": \"Watch incoming orders\"\n            }\n          }\n        },\n        {\n          \"id\": 2,\n          \"module\": \"builtin:BasicRouter\",\n          \"version\": 1,\n          \"parameters\": {},\n          \"mapper\": {},\n          \"metadata\": {\n            \"designer\": {\n              \"x\": 300,\n              \"y\": 0,\n              \"name\": \"Route order sync and reconciliation\"\n            }\n          },\n          \"routes\": [\n            {\n              \"flow\": [\n                {\n                  \"id\": 3,\n                  \"module\": \"airtable:ActionUpdateRecord\",\n                  \"version\": 3,\n                  \"parameters\": {\n                    \"__IMTCONN__\": 0\n                  },\n                  \"mapper\": {\n                    \"base\": \"appSyntheticBase\",\n                    \"table\": \"tblSyntheticLedger\",\n                    \"recordId\": \"{{1.Destination Record ID}}\",\n                    \"record\": {\n                      \"Order status\": \"{{1.Status}}\"\n                    }\n                  },\n                  \"metadata\": {\n                    \"designer\": {\n                      \"x\": 450,\n                      \"y\": 0,\n                      \"name\": \"Update mapped ledger record\"\n                    }\n                  },\n                  \"onerror\": [\n                    {\n                      \"id\": 7,\n                      \"module\": \"builtin:Break\",\n                      \"version\": 1,\n                      \"parameters\": {},\n                      \"mapper\": {\n                        \"count\": \"3\",\n                        \"retry\": true,\n                        \"interval\": \"1\"\n                      },\n                      \"metadata\": {\n                        \"designer\": {\n                          \"x\": 1050,\n                          \"y\": 0,\n                          \"name\": \"Keep incomplete execution\"\n                        }\n                      }\n                    }\n                  ]\n                }\n              ]\n            },\n            {\n              \"flow\": [\n                {\n                  \"id\": 4,\n                  \"module\": \"util:FunctionSleep\",\n                  \"version\": 1,\n                  \"parameters\": {},\n                  \"mapper\": {\n                    \"duration\": \"1\"\n                  },\n                  \"metadata\": {\n                    \"designer\": {\n                      \"x\": 600,\n                      \"y\": 0,\n                      \"name\": \"Space requests\"\n                    }\n                  }\n                },\n                {\n                  \"id\": 5,\n                  \"module\": \"http:ActionSendData\",\n                  \"version\": 3,\n                  \"parameters\": {\n                    \"handleErrors\": true\n                  },\n                  \"mapper\": {\n                    \"url\": \"https://orders.example.invalid/api/orders\",\n                    \"method\": \"get\",\n                    \"qs\": [\n                      {\n                        \"name\": \"cursor\",\n                        \"value\": \"{{1.Reconciliation Cursor}}\"\n                      },\n                      {\n                        \"name\": \"updated_since\",\n                        \"value\": \"{{1.Last Reconciled At}}\"\n                      }\n                    ],\n                    \"useQuerystring\": true,\n                    \"parseResponse\": true\n                  },\n                  \"metadata\": {\n                    \"designer\": {\n                      \"x\": 750,\n                      \"y\": 0,\n                      \"name\": \"Fetch order page\"\n                    }\n                  },\n                  \"onerror\": [\n                    {\n                      \"id\": 8,\n                      \"module\": \"builtin:Break\",\n                      \"version\": 1,\n                      \"parameters\": {},\n                      \"mapper\": {\n                        \"count\": \"3\",\n                        \"retry\": true,\n                        \"interval\": \"1\"\n                      },\n                      \"metadata\": {\n                        \"designer\": {\n                          \"x\": 1200,\n                          \"y\": 0,\n                          \"name\": \"Keep incomplete execution\"\n                        }\n                      }\n                    }\n                  ]\n                }\n              ]\n            }\n          ]\n        }\n      ],\n      \"metadata\": {\n        \"version\": 1,\n        \"scenario\": {\n          \"dlq\": true,\n          \"sequential\": true\n        }\n      }\n    },\n    \"scheduling\": {\n      \"type\": \"interval\",\n      \"interval\": 15\n    }\n  }\n}\n","n8n-risky":"{\n  \"name\": \"n8n order sync (risky)\",\n  \"nodes\": [\n    {\n      \"parameters\": {\n        \"documentId\": {\n          \"__rl\": true,\n          \"value\": \"synthetic-source-spreadsheet\",\n          \"mode\": \"id\"\n        },\n        \"sheetName\": {\n          \"__rl\": true,\n          \"value\": 0,\n          \"mode\": \"id\"\n        },\n        \"pollTimes\": {\n          \"item\": [\n            {\n              \"mode\": \"everyMinute\"\n            }\n          ]\n        },\n        \"event\": \"anyUpdate\",\n        \"options\": {}\n      },\n      \"type\": \"n8n-nodes-base.googleSheetsTrigger\",\n      \"typeVersion\": 1,\n      \"position\": [\n        200,\n        0\n      ],\n      \"id\": \"fixture-node-1\",\n      \"name\": \"Watch source rows\"\n    },\n    {\n      \"parameters\": {\n        \"resource\": \"sheet\",\n        \"operation\": \"append\",\n        \"documentId\": {\n          \"__rl\": true,\n          \"value\": \"synthetic-source-spreadsheet\",\n          \"mode\": \"id\"\n        },\n        \"sheetName\": {\n          \"__rl\": true,\n          \"value\": 0,\n          \"mode\": \"id\"\n        },\n        \"columns\": {\n          \"mappingMode\": \"autoMapInputData\",\n          \"value\": {},\n          \"matchingColumns\": [],\n          \"schema\": []\n        },\n        \"options\": {}\n      },\n      \"type\": \"n8n-nodes-base.googleSheets\",\n      \"typeVersion\": 4.5,\n      \"position\": [\n        400,\n        0\n      ],\n      \"id\": \"fixture-node-2\",\n      \"name\": \"Append to watched sheet\"\n    },\n    {\n      \"parameters\": {\n        \"rule\": {\n          \"interval\": [\n            {\n              \"field\": \"minutes\",\n              \"minutesInterval\": 15\n            }\n          ]\n        }\n      },\n      \"type\": \"n8n-nodes-base.scheduleTrigger\",\n      \"typeVersion\": 1.2,\n      \"position\": [\n        600,\n        0\n      ],\n      \"id\": \"fixture-node-3\",\n      \"name\": \"Reconcile every fifteen minutes\"\n    },\n    {\n      \"parameters\": {\n        \"method\": \"GET\",\n        \"url\": \"https://orders.example.invalid/api/orders\",\n        \"sendHeaders\": true,\n        \"headerParameters\": {\n          \"parameters\": [\n            {\n              \"name\": \"x-api-key\",\n              \"value\": \"fixture-only-n8n-auth-marker\"\n            }\n          ]\n        },\n        \"options\": {}\n      },\n      \"type\": \"n8n-nodes-base.httpRequest\",\n      \"typeVersion\": 4.2,\n      \"position\": [\n        800,\n        0\n      ],\n      \"id\": \"fixture-node-4\",\n      \"name\": \"Fetch orders\"\n    }\n  ],\n  \"connections\": {\n    \"Watch source rows\": {\n      \"main\": [\n        [\n          {\n            \"node\": \"Append to watched sheet\",\n            \"type\": \"main\",\n            \"index\": 0\n          }\n        ]\n      ]\n    },\n    \"Reconcile every fifteen minutes\": {\n      \"main\": [\n        [\n          {\n            \"node\": \"Fetch orders\",\n            \"type\": \"main\",\n            \"index\": 0\n          }\n        ]\n      ]\n    }\n  },\n  \"active\": false,\n  \"settings\": {\n    \"executionOrder\": \"v1\"\n  }\n}\n","n8n-hardened":"{\n  \"name\": \"n8n order sync (hardened)\",\n  \"nodes\": [\n    {\n      \"parameters\": {\n        \"documentId\": {\n          \"__rl\": true,\n          \"value\": \"synthetic-source-spreadsheet\",\n          \"mode\": \"id\"\n        },\n        \"sheetName\": {\n          \"__rl\": true,\n          \"value\": 0,\n          \"mode\": \"id\"\n        },\n        \"pollTimes\": {\n          \"item\": [\n            {\n              \"mode\": \"everyMinute\"\n            }\n          ]\n        },\n        \"event\": \"rowUpdate\",\n        \"options\": {}\n      },\n      \"type\": \"n8n-nodes-base.googleSheetsTrigger\",\n      \"typeVersion\": 1,\n      \"position\": [\n        200,\n        0\n      ],\n      \"id\": \"fixture-node-1\",\n      \"name\": \"Watch source rows\"\n    },\n    {\n      \"parameters\": {\n        \"resource\": \"sheet\",\n        \"operation\": \"appendOrUpdate\",\n        \"documentId\": {\n          \"__rl\": true,\n          \"value\": \"synthetic-source-spreadsheet\",\n          \"mode\": \"id\"\n        },\n        \"sheetName\": {\n          \"__rl\": true,\n          \"value\": 7,\n          \"mode\": \"id\"\n        },\n        \"columns\": {\n          \"mappingMode\": \"defineBelow\",\n          \"value\": {\n            \"Order ID\": \"={{ $json['Order ID'] }}\",\n            \"Status\": \"={{ $json.Status }}\"\n          },\n          \"matchingColumns\": [\n            \"Order ID\"\n          ],\n          \"schema\": [\n            {\n              \"id\": \"Order ID\",\n              \"displayName\": \"Order ID\",\n              \"type\": \"string\",\n              \"canBeUsedToMatch\": true\n            },\n            {\n              \"id\": \"Status\",\n              \"displayName\": \"Status\",\n              \"type\": \"string\"\n            }\n          ]\n        },\n        \"options\": {}\n      },\n      \"type\": \"n8n-nodes-base.googleSheets\",\n      \"typeVersion\": 4.5,\n      \"position\": [\n        400,\n        0\n      ],\n      \"id\": \"fixture-node-2\",\n      \"name\": \"Upsert ledger by Order ID\",\n      \"retryOnFail\": true,\n      \"maxTries\": 3,\n      \"waitBetweenTries\": 1000,\n      \"onError\": \"continueErrorOutput\"\n    },\n    {\n      \"parameters\": {\n        \"rule\": {\n          \"interval\": [\n            {\n              \"field\": \"minutes\",\n              \"minutesInterval\": 15\n            }\n          ]\n        }\n      },\n      \"type\": \"n8n-nodes-base.scheduleTrigger\",\n      \"typeVersion\": 1.2,\n      \"position\": [\n        600,\n        0\n      ],\n      \"id\": \"fixture-node-3\",\n      \"name\": \"Reconcile every fifteen minutes\"\n    },\n    {\n      \"parameters\": {\n        \"method\": \"GET\",\n        \"url\": \"https://orders.example.invalid/api/orders\",\n        \"authentication\": \"genericCredentialType\",\n        \"genericAuthType\": \"httpHeaderAuth\",\n        \"options\": {\n          \"batching\": {\n            \"batch\": {\n              \"batchSize\": 1,\n              \"batchInterval\": 1000\n            }\n          },\n          \"pagination\": {\n            \"pagination\": {\n              \"paginationMode\": \"responseContainsNextURL\",\n              \"nextURL\": \"={{ $response.body.next }}\"\n            }\n          }\n        }\n      },\n      \"type\": \"n8n-nodes-base.httpRequest\",\n      \"typeVersion\": 4.2,\n      \"position\": [\n        800,\n        0\n      ],\n      \"id\": \"fixture-node-4\",\n      \"name\": \"Fetch order pages\",\n      \"credentials\": {\n        \"httpHeaderAuth\": {\n          \"id\": \"fixture-credential\",\n          \"name\": \"Synthetic lookup\"\n        }\n      }\n    },\n    {\n      \"parameters\": {\n        \"errorMessage\": \"A ledger write failed after retry\"\n      },\n      \"type\": \"n8n-nodes-base.stopAndError\",\n      \"typeVersion\": 1,\n      \"position\": [\n        1000,\n        0\n      ],\n      \"id\": \"fixture-node-5\",\n      \"name\": \"Surface failed ledger write\"\n    }\n  ],\n  \"connections\": {\n    \"Watch source rows\": {\n      \"main\": [\n        [\n          {\n            \"node\": \"Upsert ledger by Order ID\",\n            \"type\": \"main\",\n            \"index\": 0\n          }\n        ]\n      ]\n    },\n    \"Reconcile every fifteen minutes\": {\n      \"main\": [\n        [\n          {\n            \"node\": \"Fetch order pages\",\n            \"type\": \"main\",\n            \"index\": 0\n          }\n        ]\n      ]\n    },\n    \"Upsert ledger by Order ID\": {\n      \"main\": [\n        [],\n        [\n          {\n            \"node\": \"Surface failed ledger write\",\n            \"type\": \"main\",\n            \"index\": 0\n          }\n        ]\n      ]\n    }\n  },\n  \"active\": false,\n  \"settings\": {\n    \"executionOrder\": \"v1\"\n  }\n}\n"}</script>
+  <script type="module">
+    import { AuditInputError, MAX_INPUT_BYTES, auditWorkflow, renderMarkdown } from './blueprint_auditor_core.mjs';
+
+    const byId = (id) => document.getElementById(id);
+    const presets = JSON.parse(byId('blueprint-presets').textContent);
+    const presetButtons = document.querySelectorAll('[data-preset]');
+    const fileInput = byId('blueprint-file');
+    const dropZone = byId('drop-zone');
+    const input = byId('blueprint-input');
+    const context = byId('run-context');
+    const status = byId('report-status');
+    const verdict = byId('verdict');
+    const summary = byId('summary');
+    const table = byId('results-table');
+    const rows = byId('result-rows');
+    const copyButton = byId('copy-report');
+    const copyState = byId('copy-state');
+    const copyFallback = byId('copy-fallback');
+
+    let currentReport;
+    let generation = 0;
+    let pasteTimer;
+
+    function reset(source, message, presetKey) {
+      clearTimeout(pasteTimer);
+      generation += 1;
+      currentReport = undefined;
+      table.hidden = true;
+      rows.replaceChildren();
+      context.textContent = source;
+      verdict.textContent = '';
+      delete verdict.dataset.verdict;
+      delete status.dataset.error;
+      summary.textContent = message;
+      copyButton.disabled = true;
+      copyState.textContent = '';
+      copyFallback.hidden = true;
+      copyFallback.value = '';
+      for (const button of presetButtons) {
+        button.setAttribute('aria-pressed', String(button.dataset.preset === presetKey));
+      }
+      return generation;
+    }
+
+    function fail(message) {
+      status.dataset.error = 'true';
+      summary.textContent = message;
+    }
+
+    function textElement(tag, content, className) {
+      const element = document.createElement(tag);
+      element.textContent = content;
+      if (className) element.className = className;
+      return element;
+    }
+
+    function render(result) {
+      const { risk, manualReview, nodes } = result.summary;
+      const platform = result.platform === 'make' ? 'Make' : 'n8n';
+      verdict.textContent = result.status;
+      verdict.dataset.verdict = result.status;
+      summary.textContent = [
+        platform, nodes + (nodes === 1 ? ' node' : ' nodes'),
+        risk + (risk === 1 ? ' risk signal' : ' risk signals'),
+        manualReview + (manualReview === 1 ? ' manual review item' : ' manual review items'),
+      ].join(' · ');
+      if (!result.findings.length) {
+        summary.textContent += '. Supported checks found no signals in this export.';
+      }
+
+      const fragment = document.createDocumentFragment();
+      for (const finding of result.findings) {
+        const row = document.createElement('tr');
+        row.setAttribute('role', 'row');
+        const rule = textElement('th', finding.rule);
+        rule.setAttribute('scope', 'row');
+        rule.setAttribute('role', 'rowheader');
+        const label = textElement('span', finding.status, 'finding-status');
+        label.dataset.status = finding.status;
+        rule.append(label);
+
+        const node = textElement('td', finding.node.label);
+        node.append(textElement('code', finding.node.ref, 'node-ref'));
+        const evidence = textElement('td', finding.evidence, 'evidence');
+        const action = textElement('td', finding.recommendation, 'recommendation');
+        for (const cell of [node, evidence, action]) cell.setAttribute('role', 'cell');
+        row.append(rule, node, evidence, action);
+        fragment.append(row);
+      }
+      rows.replaceChildren(fragment);
+      table.hidden = !result.findings.length;
+      copyButton.disabled = false;
+    }
+
+    function audit(text, ticket) {
+      if (ticket !== generation) return;
+      try {
+        currentReport = auditWorkflow(text);
+        render(currentReport);
+      } catch (error) {
+        fail(error instanceof AuditInputError ? error.message : 'The audit could not be completed.');
+      }
+    }
+
+    function choosePreset(button) {
+      const key = button.dataset.preset;
+      input.value = '';
+      audit(presets[key], reset('Synthetic sample · ' + button.textContent, 'Checking sample…', key));
+    }
+
+    async function openFile(files) {
+      input.value = '';
+      const ticket = reset('Local file', 'Reading JSON in this tab…');
+      if (files.length !== 1) {
+        fail('Choose one JSON file at a time.');
+        return;
+      }
+      const [file] = files;
+      if (!file.name.toLowerCase().endsWith('.json')) {
+        fail('Choose a file with a .json extension.');
+        return;
+      }
+      if (file.size > MAX_INPUT_BYTES) {
+        fail('Use an export up to 2 MiB.');
+        return;
+      }
+      try {
+        audit(await file.text(), ticket);
+      } catch {
+        if (ticket === generation) fail('The file could not be read. Try choosing it again or paste the JSON.');
+      }
+    }
+
+    function auditPaste(delay) {
+      const ticket = reset('Pasted JSON', 'Checking pasted JSON…');
+      if (!input.value.trim()) {
+        summary.textContent = 'Paste a JSON workflow export to start.';
+        return;
+      }
+      if (delay) {
+        pasteTimer = setTimeout(() => audit(input.value, ticket), 140);
+      } else {
+        audit(input.value, ticket);
+      }
+    }
+
+    for (const button of presetButtons) {
+      button.addEventListener('click', () => choosePreset(button));
+    }
+    byId('choose-file').addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', () => {
+      const files = Array.from(fileInput.files);
+      fileInput.value = '';
+      void openFile(files);
+    });
+    document.addEventListener('dragover', (event) => {
+      if (event.dataTransfer.types.includes('Files')) event.preventDefault();
+    });
+    document.addEventListener('drop', (event) => {
+      if (event.dataTransfer.files.length) event.preventDefault();
+    });
+    dropZone.addEventListener('dragover', (event) => {
+      event.preventDefault();
+      event.dataTransfer.dropEffect = 'copy';
+      dropZone.dataset.dragging = 'true';
+    });
+    dropZone.addEventListener('dragleave', () => { delete dropZone.dataset.dragging; });
+    dropZone.addEventListener('drop', (event) => {
+      event.preventDefault();
+      delete dropZone.dataset.dragging;
+      void openFile(Array.from(event.dataTransfer.files));
+    });
+    input.addEventListener('input', () => auditPaste(true));
+    byId('run-audit').addEventListener('click', () => auditPaste(false));
+    byId('clear-input').addEventListener('click', () => {
+      input.value = '';
+      reset('', 'Choose a sample or provide an export to get started.');
+      input.focus();
+    });
+    copyButton.addEventListener('click', async () => {
+      if (!currentReport) return;
+      const ticket = generation;
+      const markdown = renderMarkdown(currentReport).replace(
+        'additional findings are available in the JSON report.',
+        'additional findings are shown in the findings table.',
+      );
+      try {
+        await navigator.clipboard.writeText(markdown);
+        if (ticket === generation) copyState.textContent = 'Markdown copied.';
+      } catch {
+        if (ticket !== generation) return;
+        copyFallback.value = markdown;
+        copyFallback.hidden = false;
+        copyFallback.focus();
+        copyFallback.select();
+        copyState.textContent = 'Use your copy shortcut to copy the selected report.';
+      }
+    });
+
+    choosePreset(presetButtons[0]);
+  </script>
+</body>
+</html>

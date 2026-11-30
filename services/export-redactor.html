@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-ytEnrXL17ON09W6T3Gcw4RwSnNZ8SDmsFeuAKE9I8fw='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none';">
+  <meta name="description" content="Remove recognized personal data from order and refund exports in your browser before sharing a workflow sample.">
+  <link rel="icon" href="data:,">
+  <title>Transaction Export Redactor | NovaCraft Studio</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1019;
+      --surface: #121926;
+      --deep: #0f1520;
+      --border: #293a54;
+      --text: #e7eef8;
+      --muted: #a4b3ca;
+      --accent: #38bdf8;
+      --error: #fca5a5;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 15px/1.56 ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .wrap { width: min(940px, 100% - 40px); margin-inline: auto; padding-bottom: 48px; }
+    .topbar {
+      min-height: 66px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { color: var(--text); font-weight: 750; text-decoration: none; }
+    a { color: var(--accent); text-underline-offset: 3px; }
+    a:hover { color: var(--text); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .intro { margin: 30px 0 24px; }
+    h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.09; letter-spacing: -.035em; margin: 0 0 10px; }
+    h2 { font-size: 20px; line-height: 1.25; margin: 0 0 8px; }
+    p { margin: 0; color: var(--muted); }
+    .intro p { max-width: 68ch; font-size: 16px; }
+    .section { margin-top: 24px; }
+    fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+    legend { padding: 0; margin-bottom: 8px; font-weight: 650; }
+    .actions, .drop-zone, .result-head, .paste-head {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+    }
+    button, select {
+      min-height: 44px;
+      padding: 8px 13px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--deep);
+      color: var(--text);
+      font: inherit;
+      font-weight: 620;
+    }
+    button { cursor: pointer; }
+    button:hover:not(:disabled), button[aria-pressed="true"] { border-color: var(--accent); }
+    button[aria-pressed="true"] { background: #10263a; }
+    button:disabled { opacity: .6; cursor: not-allowed; }
+    .primary { border-color: var(--accent); background: var(--accent); color: #08101a; }
+    .primary:hover:not(:disabled) { background: #7dd3fc; }
+    .drop-zone {
+      justify-content: space-between;
+      gap: 8px 16px;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      margin-top: 14px;
+      padding: 11px 13px;
+      background: var(--deep);
+    }
+    .drop-zone[data-dragging="true"] { border-color: var(--accent); background: #10263a; }
+    .drop-zone strong { color: var(--text); font-weight: 650; }
+    details { margin-top: 8px; }
+    summary { width: fit-content; padding: 7px 3px; cursor: pointer; color: var(--accent); }
+    .paste-head { justify-content: space-between; }
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 125px;
+      margin: 8px 0 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--deep);
+      color: var(--text);
+      font: 13px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;
+      resize: vertical;
+    }
+    .result-head { justify-content: space-between; align-items: flex-start; }
+    .status { margin-top: 6px; font-variant-numeric: tabular-nums; }
+    .status[data-error="true"] { color: var(--error); }
+    #feedback { font-size: 13px; }
+    #feedback:empty { display: none; }
+    #preserved { margin-top: 6px; overflow-wrap: anywhere; }
+    table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+      margin: 12px 0;
+      background: var(--surface);
+      font-size: 14px;
+    }
+    th, td { padding: 8px 12px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+    thead { background: var(--deep); border-bottom: 1px solid var(--border); }
+    thead th { color: var(--muted); font-size: 13px; }
+    tbody tr + tr { border-top: 1px solid var(--border); }
+    tbody th { font-weight: 650; }
+    th:last-child, td:last-child { text-align: right; }
+    .pilot { border: 1px solid var(--border); border-radius: 8px; padding: 16px; background: var(--surface); }
+    .pilot p { max-width: 70ch; }
+    .pilot .actions { margin-top: 10px; gap: 7px 16px; }
+    @media (max-width: 620px) {
+      .wrap { width: calc(100% - 28px); }
+      .topbar { min-height: 56px; }
+      .intro { margin: 25px 0 18px; }
+      th, td { padding: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="../">NovaCraft Studio</a>
+      <a href="./workflow-acceptance.html">Pilot scope</a>
+    </header>
+    <main>
+      <div class="intro">
+        <h1>Transaction export redactor</h1>
+        <p>Replace recognized personal fields in order and refund exports before sharing. Matching values get the same alias in this tab. Files stay in your browser.</p>
+      </div>
+      <noscript><p>Enable JavaScript to redact an export in this browser.</p></noscript>
+
+      <section aria-label="Export input">
+        <fieldset>
+          <legend>Load a synthetic sample</legend>
+          <div class="actions">
+            <button type="button" data-preset="shopify" aria-pressed="false">Shopify · CSV</button>
+            <button type="button" data-preset="gumroad" aria-pressed="false">Gumroad · JSON</button>
+          </div>
+        </fieldset>
+        <div class="drop-zone" id="drop-zone">
+          <p><strong>Drop a transaction export</strong> · CSV, JSON or JSONL, up to 2 MiB</p>
+          <button type="button" id="choose-file">Choose export file</button>
+          <input type="file" id="export-file" accept=".csv,.json,.jsonl,.ndjson,text/csv,application/json" hidden>
+        </div>
+        <details id="paste-panel">
+          <summary>Paste export</summary>
+          <div class="paste-head">
+            <label for="export-input">Transaction export</label>
+            <div>
+              <label for="export-format">Format</label>
+              <select id="export-format">
+                <option value="auto">Auto detect</option>
+                <option value="csv">CSV</option>
+                <option value="json">JSON</option>
+                <option value="jsonl">JSONL</option>
+              </select>
+            </div>
+          </div>
+          <textarea id="export-input" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Paste CSV, JSON or JSONL"></textarea>
+          <div class="actions">
+            <button type="button" class="primary" id="redact-export">Redact export</button>
+            <button type="button" id="clear-input">Clear input</button>
+          </div>
+        </details>
+      </section>
+
+      <section class="section" id="results" aria-labelledby="result-heading">
+        <div class="result-head">
+          <div>
+            <h2 id="result-heading">Redacted export</h2>
+            <p id="source-context"></p>
+          </div>
+          <div class="actions">
+            <button type="button" id="copy-export" disabled>Copy export</button>
+            <button type="button" class="primary" id="download-export" disabled>Download export</button>
+          </div>
+        </div>
+        <p class="status" id="export-status" role="status">Choose a sample or provide an export to get started.</p>
+        <p id="feedback" role="status"></p>
+        <div id="result-content" hidden>
+          <p id="preserved" aria-live="polite"></p>
+          <table id="field-table" hidden>
+            <thead><tr>
+              <th scope="col">Field</th><th scope="col">Data type</th><th scope="col">Replacements</th>
+            </tr></thead>
+            <tbody id="field-rows"></tbody>
+          </table>
+          <details>
+            <summary>Preview redacted export</summary>
+            <textarea id="export-output" readonly spellcheck="false" aria-label="Redacted export"></textarea>
+          </details>
+        </div>
+      </section>
+    </main>
+    <footer class="section pilot" aria-labelledby="pilot-heading">
+      <h2 id="pilot-heading">Check the redacted sample</h2>
+      <p>Review the result before sharing. The tool covers known fields and common email and phone patterns. Use the sample to replay four sync checks or request an authorized workflow acceptance pilot.</p>
+      <div class="actions">
+        <a href="./workflow-checker.html">Run the four-check demo</a>
+        <a href="./workflow-acceptance.html">View the $59 pilot scope</a>
+      </div>
+    </footer>
+  </div>
+  <script type="application/json" id="export-presets">{"shopify":{"format":"csv","text":"sale_id,event_id,refund_id,event_type,amount,currency,timestamp,email,first_name,billing_address,phone,notes\nSYN-SALE-501,SYN-REFUND-501,SYN-REFUND-501,refund,4.20,USD,2026-11-30T01:03:00Z,sample.buyer@example.test,Fixture Avery,42 Sample Lane,+1 (202) 555-0101,Email sample.buyer@example.test.\nSYN-SALE-501,SYN-EVENT-501,,sale,28.00,USD,2026-11-30T01:00:00Z,Sample.Buyer@example.test,Fixture Avery,42 Sample Lane,+1 202-555-0101,Call +1 (202) 555-0101.\nSYN-SALE-502,SYN-EVENT-502,,sale,19.50,USD,2026-11-30T02:00:00Z,next.buyer@example.test,Fixture Robin,43 Demo Street,+1 (202) 555-0102,Reconciliation control\n"},"gumroad":{"format":"json","text":"[\n  {\n    \"sale_id\": \"SYN-GR-701\",\n    \"currency\": \"USD\",\n    \"customer\": {\n      \"email\": \"sample.buyer@example.test\",\n      \"full_name\": \"Fixture Avery\",\n      \"phone\": \"+1 (202) 555-0101\",\n      \"address\": {\n        \"street\": \"42 Sample Lane\",\n        \"city\": \"Sample City\"\n      }\n    },\n    \"event_type\": \"refund\",\n    \"event_id\": \"SYN-RF-701\",\n    \"refund_id\": \"SYN-RF-701\",\n    \"refund_amount_cents\": 420,\n    \"timestamp\": \"2026-11-30T01:03:00Z\",\n    \"notes\": \"Email sample.buyer@example.test.\"\n  },\n  {\n    \"sale_id\": \"SYN-GR-701\",\n    \"currency\": \"USD\",\n    \"customer\": {\n      \"email\": \"sample.buyer@example.test\",\n      \"full_name\": \"Fixture Avery\",\n      \"phone\": \"+1 (202) 555-0101\",\n      \"address\": {\n        \"street\": \"42 Sample Lane\",\n        \"city\": \"Sample City\"\n      }\n    },\n    \"event_type\": \"sale\",\n    \"event_id\": \"SYN-EV-701\",\n    \"price\": 2800,\n    \"timestamp\": \"2026-11-30T01:00:00Z\"\n  },\n  {\n    \"sale_id\": \"SYN-GR-702\",\n    \"currency\": \"USD\",\n    \"customer\": {\n      \"email\": \"next.buyer@example.test\",\n      \"full_name\": \"Fixture Robin\"\n    },\n    \"event_type\": \"sale\",\n    \"event_id\": \"SYN-EV-702\",\n    \"price\": 1950,\n    \"timestamp\": \"2026-11-30T02:00:00Z\"\n  }\n]"}}</script>
+  <script type="module">
+    import { ExportInputError, MAX_EXPORT_BYTES, redactExport } from './export_redactor_core.mjs';
+
+    const byId = (id) => document.getElementById(id);
+    const presets = JSON.parse(byId('export-presets').textContent);
+    const buttons = document.querySelectorAll('[data-preset]');
+    const input = byId('export-input');
+    const formatControl = byId('export-format');
+    const fileInput = byId('export-file');
+    const dropZone = byId('drop-zone');
+    const status = byId('export-status');
+    const feedback = byId('feedback');
+    const output = byId('export-output');
+    const resultContent = byId('result-content');
+    const rows = byId('field-rows');
+    const table = byId('field-table');
+    const copyButton = byId('copy-export');
+    const downloadButton = byId('download-export');
+    const salt = globalThis.crypto?.getRandomValues(new Uint8Array(32));
+
+    let generation = 0;
+    let currentResult;
+
+    function reset(source, message, preset) {
+      generation += 1;
+      currentResult = undefined;
+      byId('source-context').textContent = source;
+      status.textContent = message;
+      delete status.dataset.error;
+      feedback.textContent = '';
+      rows.replaceChildren();
+      resultContent.hidden = true;
+      copyButton.disabled = true;
+      downloadButton.disabled = true;
+      output.value = '';
+      for (const button of buttons) {
+        button.setAttribute('aria-pressed', String(button.dataset.preset === preset));
+      }
+      return generation;
+    }
+
+    function fail(message) {
+      status.dataset.error = 'true';
+      status.textContent = message;
+    }
+
+    function render(result) {
+      const { format, records, replacements, fields, preservedFields } = result.summary;
+      status.textContent = format.toUpperCase() + ' · ' + records + ' records · ' + replacements + ' replacements';
+      const preserved = byId('preserved');
+      preserved.textContent = preservedFields.length
+        ? 'Transaction fields kept: ' + preservedFields.join(', ')
+        : 'No standard transaction fields were identified in this export.';
+      const fragment = document.createDocumentFragment();
+      for (const { field, category, replacements } of fields) {
+        const row = document.createElement('tr');
+        const heading = document.createElement('th');
+        heading.scope = 'row';
+        heading.textContent = field;
+        const type = document.createElement('td');
+        type.textContent = category;
+        const count = document.createElement('td');
+        count.textContent = replacements;
+        row.append(heading, type, count);
+        fragment.append(row);
+      }
+      rows.replaceChildren(fragment);
+      table.hidden = !fields.length;
+      output.value = result.text;
+      resultContent.hidden = false;
+      copyButton.disabled = false;
+      downloadButton.disabled = false;
+    }
+
+    function detectFormat(text) {
+      const source = text.trimStart();
+      if (source.startsWith('[')) return 'json';
+      if (!source.startsWith('{')) return 'csv';
+      const lines = source.split('\n').map((line) => line.trim()).filter(Boolean);
+      if (lines.length < 2 || !lines.every((line) => line.startsWith('{'))) return 'json';
+      try {
+        JSON.parse(lines[0]);
+        return 'jsonl';
+      } catch {
+        return 'json';
+      }
+    }
+
+    async function redact(text, format, ticket) {
+      if (ticket !== generation) return;
+      try {
+        if (!salt) throw new ExportInputError('Open this tool over HTTPS or localhost to use Web Crypto.');
+        if (!text.trim()) throw new ExportInputError('Provide a CSV, JSON, or JSONL export to start.');
+        if (text.length > MAX_EXPORT_BYTES || new TextEncoder().encode(text).length > MAX_EXPORT_BYTES) {
+          throw new ExportInputError('Upload or paste an export up to 2 MiB.');
+        }
+        const result = await redactExport(text, {
+          format: format === 'auto' ? detectFormat(text) : format, salt,
+        });
+        if (ticket !== generation) return;
+        currentResult = result;
+        render(result);
+      } catch (error) {
+        if (ticket === generation) fail(error instanceof ExportInputError ? error.message : 'The redaction could not be completed.');
+      }
+    }
+
+    function loadPreset(button) {
+      const key = button.dataset.preset;
+      const { text, format } = presets[key];
+      input.value = '';
+      return redact(text, format, reset('Synthetic sample · ' + button.textContent, 'Processing sample…', key));
+    }
+
+    async function openFile(files) {
+      input.value = '';
+      const ticket = reset('Local file', 'Reading export in this tab…');
+      if (files.length !== 1) {
+        fail('Choose one export at a time.');
+        return;
+      }
+      const [file] = files;
+      const extension = file.name.split('.').at(-1).toLowerCase();
+      const format = extension === 'ndjson' ? 'jsonl' : extension;
+      if (!['csv', 'json', 'jsonl'].includes(format)) {
+        fail('Choose a .csv, .json or .jsonl file.');
+        return;
+      }
+      if (file.size > MAX_EXPORT_BYTES) {
+        fail('Upload or paste an export up to 2 MiB.');
+        return;
+      }
+      try {
+        const text = await file.text();
+        return redact(text, format, ticket);
+      } catch {
+        if (ticket === generation) fail('The file could not be read. Choose it again or paste the export.');
+      }
+    }
+
+    for (const button of buttons) button.addEventListener('click', () => loadPreset(button));
+    byId('choose-file').addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', () => {
+      const files = Array.from(fileInput.files);
+      fileInput.value = '';
+      return openFile(files);
+    });
+    document.addEventListener('dragover', (event) => {
+      if (event.dataTransfer.types.includes('Files')) event.preventDefault();
+    });
+    document.addEventListener('drop', (event) => {
+      if (event.dataTransfer.files.length) event.preventDefault();
+    });
+    dropZone.addEventListener('dragover', (event) => {
+      event.preventDefault();
+      event.dataTransfer.dropEffect = 'copy';
+      dropZone.dataset.dragging = 'true';
+    });
+    dropZone.addEventListener('dragleave', () => { delete dropZone.dataset.dragging; });
+    dropZone.addEventListener('drop', (event) => {
+      event.preventDefault();
+      delete dropZone.dataset.dragging;
+      return openFile(Array.from(event.dataTransfer.files));
+    });
+    input.addEventListener('input', () => reset('Pasted export', 'Select Redact export to process the current input.'));
+    formatControl.addEventListener('change', () => {
+      if (input.value) reset('Pasted export', 'Select Redact export to process the current format.');
+    });
+    byId('redact-export').addEventListener('click', () =>
+      redact(input.value, formatControl.value, reset('Pasted export', 'Redacting in this tab…')));
+    byId('clear-input').addEventListener('click', () => {
+      input.value = '';
+      reset('', 'Choose a sample or provide an export to get started.');
+      input.focus();
+    });
+    copyButton.addEventListener('click', async () => {
+      if (!currentResult) return;
+      const ticket = generation;
+      try {
+        await navigator.clipboard.writeText(currentResult.text);
+        if (ticket === generation) feedback.textContent = 'Redacted export copied.';
+      } catch {
+        if (ticket !== generation) return;
+        output.closest('details').open = true;
+        output.focus();
+        output.select();
+        feedback.textContent = 'Use your copy shortcut to copy the selected export.';
+      }
+    });
+    downloadButton.addEventListener('click', () => {
+      if (!currentResult) return;
+      const { text, summary: { format } } = currentResult;
+      const type = { csv: 'text/csv', json: 'application/json', jsonl: 'application/x-ndjson' }[format];
+      const url = URL.createObjectURL(new Blob([text], { type }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'redacted-export.' + format;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      feedback.textContent = 'Redacted export prepared for download.';
+    });
+
+    loadPreset(buttons[0]);
+  </script>
+</body>
+</html>
