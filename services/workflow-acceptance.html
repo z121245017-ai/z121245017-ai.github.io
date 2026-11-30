@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-qmWJN97W5mRtJGBGYXRaaXonUAI7/tjsYEi3txlY77A='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none';">
-  <title>Missing or Duplicate Orders? $59 Workflow Check — NovaCraft Studio</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-8M74mVZmtx8kdu6iv1kFFdAnA1EFUeAdDDX8P+0hKjk='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none';">
+  <title>Missing or Duplicate Orders? $149 Repair or $59 Verification | NovaCraft Studio</title>
   <link rel="canonical" href="https://z121245017-ai.github.io/services/workflow-acceptance.html">
   <meta property="og:title" content="Missing or Duplicate Orders? | NovaCraft Studio">
-  <meta property="og:description" content="See a sample order report. Check one existing workflow for missing rows, duplicates, and refund drift for $59 after acceptance.">
+  <meta property="og:description" content="Repair one broken order sync for $149 or get an independent check for $59. See the sample event-ID report. Pay after acceptance.">
   <meta property="og:url" content="https://z121245017-ai.github.io/services/workflow-acceptance.html">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://z121245017-ai.github.io/assets/og-workflow-workbench.png">
@@ -18,7 +18,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://z121245017-ai.github.io/assets/og-workflow-workbench.png">
   <meta name="twitter:image:alt" content="NovaCraft Studio zero-upload workflow workbench showing Blueprint Audit, Redact, Reconcile Diff, and 4-Gate Check.">
-  <meta name="description" content="Missing or duplicate orders in Airtable or Google Sheets? Get an event-ID report for one existing Make, n8n, or Zapier workflow and one re-check for $59 after acceptance.">
+  <meta name="description" content="Fix one broken order sync for $149 or verify a workflow for $59. Both include four checks with event IDs and one re-test. Pay after acceptance.">
   <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
   <style>
     :root {
@@ -71,6 +71,21 @@
     .hero-actions { margin-top: 16px; }
     .hero-actions .btn { min-height: 44px; }
     .cta-box h2 { margin-top: 0; }
+    .offer-options { min-width: 0; padding: 0; margin: 0 0 14px; border: 0; }
+    .offer-options legend { padding: 0; margin-bottom: 8px; font-weight: 600; }
+    .offer-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .offer-card {
+      display: flex; flex-direction: column; gap: 6px; padding: 14px;
+      border: 1px solid var(--border); border-radius: 9px; background: var(--surface-2); cursor: pointer;
+    }
+    .offer-card:has(:checked) { border-color: var(--accent); }
+    .offer-card:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .offer-heading { display: flex; gap: 8px; align-items: baseline; font-weight: 700; line-height: 1.4; }
+    .offer-heading input { flex: none; margin: 0; accent-color: var(--accent); }
+    .offer-price { font-size: 13px; color: var(--muted); }
+    .offer-price strong { font-size: 22px; color: var(--text); }
+    .offer-scope { font-size: 14px; color: var(--muted); }
+    @media (max-width: 640px) { .offer-grid { grid-template-columns: minmax(0, 1fr); } }
     .copy-feedback:empty { margin: 0; }
     .copy-feedback { margin-top: 10px; }
     .copy-fallback {
@@ -178,9 +193,9 @@
     </header>
     <section class="pilot-hero" aria-labelledby="pilot-title">
       <h1 id="pilot-title">Missing or duplicate orders in Airtable or Google Sheets?</h1>
-      <p class="hero-summary">Get a one-page report showing which records failed, the event IDs and what to fix first.</p>
-      <p class="pilot-terms"><strong>$59 for one existing workflow and one post-fix re-check.</strong>
-        $0 upfront. PayPal or Base USDC after acceptance. Repairs are quoted separately.</p>
+      <p class="hero-summary">Fix a broken order sync, or independently check a workflow before handing it to a client.</p>
+      <p class="pilot-terms"><strong>$149 for a repair with proof</strong> or <strong>$59 for verification only.</strong>
+        Both include one re-test. Pay $0 upfront.</p>
 
       <figure class="proof-receipt" aria-labelledby="sample-label">
         <figcaption id="sample-label"><strong>Synthetic sample</strong> <span>Before-fix replay</span></figcaption>
@@ -199,15 +214,35 @@
 
     <section class="cta-box" id="pilot-inquiry" aria-labelledby="inquiry-heading">
       <h2 id="inquiry-heading">Ask privately about one workflow</h2>
-      <p>Tell me which apps are connected, what went wrong and what test material is available.
-        For the first message, please leave out production credentials and real customer data.</p>
-      <p class="small"><strong>$59 after acceptance</strong> covers one existing workflow, its evidence report and one post-fix re-check.
-        We can use an authorized test workspace or redacted exports. Repairs are quoted separately.</p>
+      <fieldset class="offer-options" id="pilot-plans">
+        <legend>Choose the service to include in your inquiry</legend>
+        <div class="offer-grid">
+          <label class="offer-card">
+            <span class="offer-heading"><input type="radio" name="pilot-plan" value="Fix + Proof ($149)" aria-labelledby="fix-name fix-price" checked>
+              <span id="fix-name">Single-Flow Fix + 4-Gate Proof</span></span>
+            <span class="offer-price" id="fix-price"><strong>$149</strong> fixed · $0 upfront</span>
+            <span class="offer-scope">For merchants. We diagnose and repair one broken Make, n8n, Zapier, or scripted sync in your authorized test workspace, or deliver a workflow or script you can import.</span>
+            <span class="offer-scope">You get a four-check report with event IDs and one post-fix re-test. Replay a test order yourself to verify the result.</span>
+          </label>
+          <label class="offer-card">
+            <span class="offer-heading"><input type="radio" name="pilot-plan" value="Verification Only ($59)" aria-labelledby="verify-name verify-price">
+              <span id="verify-name">Independent Verification Only</span></span>
+            <span class="offer-price" id="verify-price"><strong>$59</strong> fixed · $0 upfront</span>
+            <span class="offer-scope">For agencies with a developer handling the fix. Get an independent check of one workflow before client handoff.</span>
+            <span class="offer-scope">We deliver a one-page PASS / FAIL / BLOCKED report for all four checks with event IDs, then re-test once after your developer's fix. Hands-on repairs are quoted separately.</span>
+          </label>
+        </div>
+      </fieldset>
+      <p class="small">We agree on scope before work starts. Pay by PayPal or Base USDC after you accept the result.
+        Multi-system rebuilds and bulk historical data cleanup require a separate quote.</p>
+      <p>Tell us which apps are connected, what went wrong and what test material is available.
+        Please leave out production credentials and real customer data.</p>
       <div class="btn-row">
-        <a class="btn btn-primary" id="pilot-email" href="mailto:z121245017@gmail.com?subject=Workflow%20Acceptance%20Pilot%20(%2459)&amp;body=Connected%20apps%20(source%20%E2%86%92%20automation%20%E2%86%92%20destination)%3A%0ASymptom%20(what%20is%20missing%2C%20duplicated%20or%20wrong)%3A%0ATest%20conditions%20(authorized%20test%20workspace%20or%20redacted%20exports)%3A%0A">Email z121245017@gmail.com</a>
+        <a class="btn btn-primary" id="pilot-email" href="mailto:z121245017@gmail.com?subject=Workflow%20inquiry%20(%24149%20Fix%20%2B%20Proof%20or%20%2459%20Verification%20Only)&amp;body=Connected%20apps%20(source%20to%20destination)%3A%0D%0ASymptom%20and%20expected%20result%3A%0D%0AAvailable%20test%20material%20(authorized%20test%20workspace%20or%20redacted%20exports)%3A%0D%0APlease%20omit%20production%20credentials%20and%20real%20customer%20data.">Email z121245017@gmail.com</a>
         <button class="btn btn-secondary" type="button" data-copy-pilot="address">Copy email address</button>
         <button class="btn btn-secondary" type="button" data-copy-pilot="inquiry">Copy inquiry template</button>
       </div>
+      <noscript><p class="small">In your email subject, keep the service you want.</p></noscript>
       <p class="small copy-feedback" id="pilot-copy-feedback" role="status"></p>
       <textarea class="copy-fallback" id="pilot-copy-fallback" aria-label="Text to copy" readonly hidden></textarea>
     </section>
@@ -301,34 +336,52 @@
 python3 workflow_acceptance.py --demo
 python3 workflow_acceptance.py --input redacted-events.csv --mapping mapping.json --out acceptance.md</pre>
 
-    <h2>What Is Included vs. Quoted Separately</h2>
-    <ul>
-      <li><strong>Included in the $59 pilot (~2h single-flow scope):</strong> 4-gate verification on 1 authorized staging workflow or redacted export pair, 1-page <code>PASS / FAIL / BLOCKED</code> report with event IDs and root-cause notes, reproducible CLI mapping config, and 1 post-fix re-check.</li>
-      <li><strong>Quoted separately after you see the report:</strong> Multi-system builds, hands-on Make/n8n/API repair work, historical data cleanup, or ongoing scheduled reconciliation monitoring.</li>
-    </ul>
+    <h2>How to repeat the checks</h2>
+    <p>Both services include the event IDs, findings and CLI mapping used for your report.
+      You can replay the checks in your authorized test workspace or compare a redacted pair of exports.
+      Ongoing reconciliation monitoring is quoted separately.</p>
 
     <nav class="workbench-steps" aria-label="Workflow sync self-check steps">
       <a href="./blueprint-auditor.html">1. Audit blueprint</a>
       <a href="./export-redactor.html">2. Redact export</a>
       <a href="./reconcile-diff.html">3. Reconcile exports</a>
       <a href="./workflow-checker.html">4. Check four gates</a>
-      <a href="./workflow-acceptance.html" aria-current="page">$59 acceptance pilot</a>
+      <a href="./workflow-acceptance.html" aria-current="page">Repair or verification</a>
     </nav>
   </div>
 <script>
-    const email = new URL(document.querySelector('#pilot-email').href);
+    const emailLink = document.querySelector('#pilot-email');
+    const email = new URL(emailLink.href);
+    const questions = email.searchParams.get('body');
+    const plans = document.querySelector('#pilot-plans');
     const feedback = document.querySelector('#pilot-copy-feedback');
     const fallback = document.querySelector('#pilot-copy-fallback');
 
+    function syncInquiry() {
+      const plan = plans.querySelector('input:checked').value;
+      const subject = 'Workflow inquiry · ' + plan;
+      const body = 'Preferred service: ' + plan + '\r\n' + questions;
+      emailLink.href = 'mailto:' + email.pathname + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+      fallback.hidden = true;
+      feedback.textContent = '';
+    }
+
+    plans.addEventListener('change', syncInquiry);
+    window.addEventListener('pageshow', syncInquiry);
+    syncInquiry();
+
     document.querySelectorAll('[data-copy-pilot]').forEach((button) => {
       button.addEventListener('click', async () => {
+        const selectedEmail = new URL(emailLink.href);
         const isAddress = button.dataset.copyPilot === 'address';
-        const text = isAddress ? email.pathname : email.searchParams.get('body');
+        const text = isAddress ? selectedEmail.pathname : selectedEmail.searchParams.get('body');
         fallback.hidden = true;
         try {
           await navigator.clipboard.writeText(text);
+          if (emailLink.href !== selectedEmail.href) return;
           feedback.textContent = isAddress ? 'Email address copied.' : 'Inquiry template copied.';
         } catch {
+          if (emailLink.href !== selectedEmail.href) return;
           fallback.value = text;
           fallback.hidden = false;
           fallback.focus();

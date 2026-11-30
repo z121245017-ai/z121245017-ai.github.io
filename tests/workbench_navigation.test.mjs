@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { runInNewContext } from 'node:vm';
 
 const steps = [
   'blueprint-auditor.html',
@@ -48,14 +49,24 @@ test('shared navigation keeps the private tools on their original no-connect pol
   }
 });
 
-test('the $59 pilot puts the sample and private actions before the technical details', () => {
+test('the repair and verification offers put the sample and private inquiry before the technical report', () => {
   const page = readFileSync(serviceUrl('workflow-acceptance.html'), 'utf8');
   const pilot = page.match(/<section class="pilot-hero"[\s\S]+?<\/section>/)?.[0];
   assert.match(pilot, /Missing or duplicate orders in Airtable or Google Sheets\?/);
+  assert.match(pilot, /\$149[\s\S]*\$59[\s\S]*\$0 upfront/);
   assert.match(pilot, /Synthetic sample[\s\S]*EVENT-102[\s\S]*EVENT-101[\s\S]*REFUND-101/);
   assert.match(pilot, /href="#pilot-inquiry">Ask about my workflow/);
   assert.match(pilot, /href="#sample-report">See a sample report/);
+  assert.ok(pilot.indexOf('Synthetic sample') < pilot.indexOf('class="btn-row hero-actions"'));
   assert.ok(page.indexOf('id="pilot-inquiry"') < page.indexOf('id="sample-report"'));
+  const offers = [...page.matchAll(/<label class="offer-card">([\s\S]+?)<\/label>/g)].map(([, card]) => card);
+  assert.equal(offers.length, 2);
+  assert.match(offers[0], /value="Fix \+ Proof \(\$149\)"[^>]* checked>/);
+  assert.match(offers[0], /\$149<\/strong> fixed · \$0 upfront[\s\S]*authorized test workspace[\s\S]*event IDs[\s\S]*post-fix re-test/);
+  assert.match(offers[1], /\$59<\/strong> fixed · \$0 upfront[\s\S]*agencies[\s\S]*PASS \/ FAIL \/ BLOCKED[\s\S]*re-test once/);
+  assert.doesNotMatch(offers[1], /\bchecked\b/);
+  assert.match(page, /Pay by PayPal or Base USDC after you accept/);
+  assert.match(page, /Multi-system rebuilds and bulk historical data cleanup require a separate quote/);
   assert.match(page, /href="mailto:[^"]+\bbody=/);
   assert.match(page, /data-copy-pilot="address"/);
   assert.match(page, /data-copy-pilot="inquiry"/);
@@ -66,4 +77,50 @@ test('the $59 pilot puts the sample and private actions before the technical det
   assert.match(policy, /connect-src 'none'/);
   assert.ok(policy.includes("script-src 'sha256-" + createHash('sha256').update(script).digest('base64') + "'"));
   assert.doesNotMatch(policy, /script-src[^;]*unsafe-/);
+});
+
+test('mail and clipboard use the selected fixed-price service, including the manual-copy fallback', async () => {
+  const page = readFileSync(serviceUrl('workflow-acceptance.html'), 'utf8');
+  const link = { href: page.match(/id="pilot-email" href="([^"]+)"/)[1].replaceAll('&amp;', '&') };
+  const original = new URL(link.href);
+  const offers = [...page.matchAll(/name="pilot-plan" value="([^"]+)"/g)].map(([, value]) => value);
+  assert.deepEqual(offers, ['Fix + Proof ($149)', 'Verification Only ($59)']);
+  for (const price of ['$149', '$59']) assert.ok(original.searchParams.get('subject').includes(price));
+  let choice = offers[0];
+  const plans = new EventTarget();
+  plans.querySelector = () => ({ value: choice });
+  const feedback = {};
+  const fallback = { focus() {}, select() { this.selected = true; } };
+  const elements = { '#pilot-email': link, '#pilot-plans': plans, '#pilot-copy-feedback': feedback, '#pilot-copy-fallback': fallback };
+  const buttons = ['inquiry', 'address'].map((kind) => ({
+    dataset: { copyPilot: kind },
+    addEventListener(type, callback) { assert.equal(type, 'click'); this.click = callback; },
+  }));
+  let copied;
+  const clipboard = { async writeText(text) { copied = text; } };
+  runInNewContext(page.match(/<script>([\s\S]+?)<\/script>/)[1], {
+    URL, window: new EventTarget(), navigator: { clipboard },
+    document: { querySelector: (selector) => elements[selector], querySelectorAll: () => buttons },
+  });
+  for (choice of offers) {
+    plans.dispatchEvent(new Event('change'));
+    const message = new URL(link.href);
+    assert.equal(message.pathname, original.pathname);
+    assert.ok(message.searchParams.get('subject').includes(choice));
+    await buttons[0].click();
+    assert.equal(copied, 'Preferred service: ' + choice + '\r\n' + original.searchParams.get('body'));
+    assert.equal(message.searchParams.get('body'), copied);
+    assert.match(copied, /omit production credentials and real customer data/);
+  }
+  await buttons[1].click();
+  assert.equal(copied, original.pathname);
+  clipboard.writeText = async () => { throw Error('Clipboard unavailable'); };
+  await buttons[0].click();
+  assert.equal(fallback.hidden, false);
+  assert.equal(fallback.selected, true);
+  assert.equal(fallback.value, new URL(link.href).searchParams.get('body'));
+  choice = offers[0];
+  plans.dispatchEvent(new Event('change'));
+  assert.equal(fallback.hidden, true);
+  assert.equal(feedback.textContent, '');
 });
