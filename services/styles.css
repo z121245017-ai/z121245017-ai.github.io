@@ -230,6 +230,89 @@ a:hover {
   width: 100%;
 }
 
+.workbench-suite {
+  margin-top: 24px;
+  padding: clamp(14px, 3vw, 24px);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+}
+
+.workbench-suite-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.workbench-suite h2 {
+  margin: 0 0 4px;
+  font-size: clamp(20px, 2.7vw, 28px);
+  line-height: 1.2;
+}
+
+.workbench-suite p {
+  margin: 0;
+  color: var(--ink-secondary);
+}
+
+.workbench-pilot {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 7px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: white;
+  font-weight: 650;
+}
+
+.workbench-tools {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.workbench-tools a {
+  display: block;
+  height: 100%;
+  padding: 9px 10px;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  overflow-wrap: anywhere;
+}
+
+.workbench-tools a:hover {
+  border-color: var(--accent);
+  text-decoration: none;
+}
+
+.workbench-tools a:hover strong {
+  text-decoration: underline;
+}
+
+.workbench-tools span {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink-secondary);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.workbench-suite a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 720px) {
+  .workbench-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
 /* Hero */
 .hero-pilots {
   padding: 28px 0 22px;

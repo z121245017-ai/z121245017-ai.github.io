@@ -34,7 +34,7 @@
     .wrap { max-width: 920px; margin: 0 auto; padding: 32px 20px 64px; }
     .topbar {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 12px; padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 28px;
+      gap: 12px; padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 0;
     }
     .brand { font-weight: 700; color: var(--text); text-decoration: none; font-size: 15px; }
     .nav { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13.5px; }
@@ -94,6 +94,35 @@
     ul { padding-left: 20px; color: var(--muted); margin: 8px 0 16px; }
     li { margin-bottom: 6px; }
     a { color: var(--accent); }
+
+    .workbench-steps {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .workbench-steps a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 36px;
+      padding: 6px 9px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+      text-decoration: none;
+    }
+    .workbench-steps a:hover, .workbench-steps a[aria-current="page"] {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+    .workbench-steps a[aria-current="page"] { background: #10263a; }
+    .workbench-steps a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .workbench-steps { margin-bottom: 24px; }
   </style>
 </head>
 <body>
@@ -107,6 +136,13 @@
         <a href="https://github.com/z121245017-ai" target="_blank" rel="noopener noreferrer">GitHub</a>
       </nav>
     </header>
+    <nav class="workbench-steps" aria-label="Workflow sync self-check steps">
+      <a href="./blueprint-auditor.html">1. Audit blueprint</a>
+      <a href="./export-redactor.html">2. Redact export</a>
+      <a href="./reconcile-diff.html">3. Reconcile exports</a>
+      <a href="./workflow-checker.html">4. Check four gates</a>
+      <a href="./workflow-acceptance.html" aria-current="page">$59 acceptance pilot</a>
+    </nav>
 
     <span class="kicker">Fixed-Price Pilot · $59 Post-Acceptance · Includes 1 Re-Check</span>
     <h1>Transaction-to-Table Workflow Acceptance Check</h1>

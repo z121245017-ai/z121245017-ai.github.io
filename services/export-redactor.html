@@ -123,6 +123,34 @@
       .intro { margin: 25px 0 18px; }
       th, td { padding: 8px; }
     }
+
+    .workbench-steps {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .workbench-steps a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 36px;
+      padding: 6px 9px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+      text-decoration: none;
+    }
+    .workbench-steps a:hover, .workbench-steps a[aria-current="page"] {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+    .workbench-steps a[aria-current="page"] { background: #10263a; }
+    .workbench-steps a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   </style>
 </head>
 <body>
@@ -131,6 +159,13 @@
       <a class="brand" href="../">NovaCraft Studio</a>
       <a href="./workflow-acceptance.html">Pilot scope</a>
     </header>
+    <nav class="workbench-steps" aria-label="Workflow sync self-check steps">
+      <a href="./blueprint-auditor.html">1. Audit blueprint</a>
+      <a href="./export-redactor.html" aria-current="page">2. Redact export</a>
+      <a href="./reconcile-diff.html">3. Reconcile exports</a>
+      <a href="./workflow-checker.html">4. Check four gates</a>
+      <a href="./workflow-acceptance.html">$59 acceptance pilot</a>
+    </nav>
     <main>
       <div class="intro">
         <h1>Transaction export redactor</h1>

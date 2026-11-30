@@ -1,0 +1,765 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-3n8sSIXRYynJH+/wXr3CCskJZOg5SECcxFLbFLNNb/8='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none';">
+  <meta name="description" content="Compare source orders with a destination table in your browser. Identify missing, duplicate, and mismatched transactions with zero uploads.">
+  <link rel="icon" href="data:,">
+  <title>Transaction Reconciliation Diff | NovaCraft Studio</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1019;
+      --surface: #121926;
+      --deep: #0f1520;
+      --border: #293a54;
+      --text: #e7eef8;
+      --muted: #a4b3ca;
+      --accent: #38bdf8;
+      --notice: #fcd34d;
+      --error: #fca5a5;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 15px/1.56 ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .wrap { width: min(1080px, 100% - 40px); margin-inline: auto; padding-bottom: 48px; }
+    .topbar { min-height: 66px; justify-content: space-between; border-bottom: 1px solid var(--border); }
+    .brand { color: var(--text); font-weight: 750; text-decoration: none; }
+    a { color: var(--accent); text-underline-offset: 3px; }
+    a:hover { color: var(--text); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .intro { margin: 30px 0 24px; }
+    h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.09; letter-spacing: -.035em; margin: 0 0 10px; }
+    h2 { font-size: 20px; line-height: 1.25; margin: 0 0 8px; }
+    h3 { font-size: 17px; line-height: 1.3; margin: 0; }
+    p { margin: 0; color: var(--muted); }
+    .intro p { max-width: 66ch; font-size: 16px; }
+    .section { margin-top: 24px; }
+    fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+    legend { padding: 0; margin-bottom: 8px; font-weight: 650; }
+    .actions, .topbar, .drop-zone, .result-head, .bucket-head {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+    }
+    button, select, input[type="number"] {
+      min-height: 44px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--deep);
+      color: var(--text);
+      font: inherit;
+    }
+    button { cursor: pointer; font-weight: 650; }
+    button:hover:not(:disabled), button[aria-pressed="true"] { border-color: var(--accent); }
+    button[aria-pressed="true"] { background: #10263a; }
+    button:disabled { opacity: .6; cursor: not-allowed; }
+    .primary { border-color: var(--accent); background: var(--accent); color: #08101a; }
+    .primary:hover:not(:disabled) { background: #7dd3fc; }
+    .input-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .panel, .bucket, .pilot { border: 1px solid var(--border); border-radius: 10px; padding: 16px; background: var(--surface); }
+    .panel { min-width: 0; }
+    .drop-zone {
+      justify-content: space-between;
+      margin: 14px 0 10px;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      background: var(--deep);
+    }
+    .drop-zone[data-dragging="true"] { border-color: var(--accent); background: #10263a; }
+    .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px 10px; }
+    label { display: block; min-width: 0; font-size: 14px; }
+    label > :is(select, input, textarea) { display: block; margin-top: 4px; width: 100%; min-width: 0; }
+    textarea {
+      min-height: 115px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--deep);
+      color: var(--text);
+      font: 13px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;
+      resize: vertical;
+    }
+    .field-grid, .status { margin-top: 10px; }
+    .hint, .status, .totals { font-size: 13px; overflow-wrap: anywhere; }
+    .status[data-error="true"] { color: var(--error); }
+    .status[data-state="PARTIAL"] { color: var(--notice); }
+    .status[data-state="COMPARED"] { color: var(--text); }
+    #result-status { font-size: 15px; }
+    .result-head, .bucket-head { justify-content: space-between; }
+    .metrics { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 10px 0 0; }
+    .metrics > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 7px; }
+    .metrics dt { color: var(--muted); }
+    .metrics dd { margin: 0; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; }
+    .metrics dd[data-state="BLOCKED"] { color: var(--error); }
+    .metrics dd[data-state="NOT_COMPARED"] { color: var(--notice); }
+    .bucket { margin: 10px 0 0; }
+    .count { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
+    .totals { margin-top: 6px; font-variant-numeric: tabular-nums; }
+    table { margin: 10px 0 0; width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 14px; }
+    thead { color: var(--muted); background: var(--deep); }
+    td, th { padding: 7px 8px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+    tbody tr { border-top: 1px solid var(--border); }
+    tbody th { font-weight: 650; }
+    tbody td { white-space: pre-line; }
+    #issues, #markdown-details { margin-top: 10px; }
+    summary { width: fit-content; padding: 6px 2px; cursor: pointer; color: var(--accent); }
+    ul { margin: 4px 0; padding-inline-start: 24px; overflow-wrap: anywhere; }
+    .show-more { margin-top: 10px; }
+    @media (max-width: 720px) {
+      .wrap { width: calc(100% - 28px); }
+      .input-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 550px) {
+      .panel, .bucket, .pilot { padding: 12px; }
+      table, table thead, table tbody, table tr { display: block; }
+      table thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+      table tbody tr { padding-block: 6px; }
+      table tbody :is(th, td) {
+        display: grid;
+        grid-template-columns: minmax(0, 31%) minmax(0, 1fr);
+        gap: 8px;
+        padding: 2px 0;
+      }
+      table tbody :is(th, td)::before { content: attr(data-label); color: var(--muted); font-weight: 400; }
+    }
+
+    .workbench-steps {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .workbench-steps a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 36px;
+      padding: 6px 9px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+      text-decoration: none;
+    }
+    .workbench-steps a:hover, .workbench-steps a[aria-current="page"] {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+    .workbench-steps a[aria-current="page"] { background: #10263a; }
+    .workbench-steps a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="../">NovaCraft Studio</a>
+      <a href="./">All services</a>
+    </header>
+    <nav class="workbench-steps" aria-label="Workflow sync self-check steps">
+      <a href="./blueprint-auditor.html">1. Audit blueprint</a>
+      <a href="./export-redactor.html">2. Redact export</a>
+      <a href="./reconcile-diff.html" aria-current="page">3. Reconcile exports</a>
+      <a href="./workflow-checker.html">4. Check four gates</a>
+      <a href="./workflow-acceptance.html">$59 acceptance pilot</a>
+    </nav>
+
+    <main>
+      <div class="intro">
+        <h1>Transaction Reconciliation Diff</h1>
+        <p>Compare a source export with the table it feeds. Find missing orders, duplicate rows, mismatched values, and entries without a source. Files stay in this tab.</p>
+      </div>
+
+      <fieldset>
+        <legend>Try synthetic data</legend>
+        <div class="actions">
+          <button type="button" data-preset="shopify" aria-pressed="false">Shopify → Sheets</button>
+          <button type="button" data-preset="stripe" aria-pressed="false">Stripe → QuickBooks</button>
+          <button type="button" data-preset="gumroad" aria-pressed="false">Gumroad → Airtable</button>
+        </div>
+      </fieldset>
+
+      <div class="section input-grid" aria-label="Exports to compare">
+        <section class="panel" aria-labelledby="source-heading">
+          <h2 id="source-heading">Source of Truth A</h2>
+          <p>Use the original sales or payments export.</p>
+          <div class="drop-zone" id="source-drop">
+            <span>Drop a local file here</span>
+            <button type="button" id="source-choose" aria-label="Choose source file">Choose file</button>
+            <input type="file" id="source-file" accept=".csv,.json,.jsonl,.ndjson" hidden>
+          </div>
+          <label>Paste source CSV, JSON or JSONL
+            <textarea id="source-text" autocomplete="off" spellcheck="false" aria-describedby="source-status"></textarea>
+          </label>
+          <div class="field-grid">
+            <label>Format
+              <select id="source-format">
+                <option value="auto">Auto-detect</option>
+                <option value="csv">CSV</option>
+                <option value="json">JSON</option>
+                <option value="jsonl">JSONL</option>
+              </select>
+            </label>
+            <label>Minor-unit scale
+              <input type="number" id="source-scale" value="0" min="0" max="18" step="1" aria-describedby="mapping-hint">
+            </label>
+            <label>Order or sale ID
+              <select id="source-id" disabled><option value="">Select a column</option></select>
+            </label>
+            <label>Amount
+              <select id="source-amount" disabled><option value="">Do not compare</option></select>
+            </label>
+            <label>Currency
+              <select id="source-currency" disabled><option value="">Do not compare</option></select>
+            </label>
+            <label>Refund or status
+              <select id="source-refund" disabled><option value="">Do not compare</option></select>
+            </label>
+          </div>
+          <p class="status" id="source-status" role="status">Maximum 2 MiB.</p>
+        </section>
+
+        <section class="panel" aria-labelledby="table-heading">
+          <h2 id="table-heading">Destination Table B</h2>
+          <p>Use the exported sheet, ledger, or database table.</p>
+          <div class="drop-zone" id="table-drop">
+            <span>Drop a local file here</span>
+            <button type="button" id="table-choose" aria-label="Choose destination file">Choose file</button>
+            <input type="file" id="table-file" accept=".csv,.json,.jsonl,.ndjson" hidden>
+          </div>
+          <label>Paste destination CSV, JSON or JSONL
+            <textarea id="table-text" autocomplete="off" spellcheck="false" aria-describedby="table-status"></textarea>
+          </label>
+          <div class="field-grid">
+            <label>Format
+              <select id="table-format">
+                <option value="auto">Auto-detect</option>
+                <option value="csv">CSV</option>
+                <option value="json">JSON</option>
+                <option value="jsonl">JSONL</option>
+              </select>
+            </label>
+            <label>Minor-unit scale
+              <input type="number" id="table-scale" value="0" min="0" max="18" step="1" aria-describedby="mapping-hint">
+            </label>
+            <label>Order or sale ID
+              <select id="table-id" disabled><option value="">Select a column</option></select>
+            </label>
+            <label>Amount
+              <select id="table-amount" disabled><option value="">Do not compare</option></select>
+            </label>
+            <label>Currency
+              <select id="table-currency" disabled><option value="">Do not compare</option></select>
+            </label>
+            <label>Refund or status
+              <select id="table-refund" disabled><option value="">Do not compare</option></select>
+            </label>
+          </div>
+          <p class="status" id="table-status" role="status">Maximum 2 MiB.</p>
+        </section>
+      </div>
+
+      <p class="status" id="mapping-hint">Pick matching ID columns on both sides. Set the scale to 2 for amounts in cents, or 0 for amounts already in currency units.</p>
+      <div class="actions status">
+        <button type="button" class="primary" id="run-reconcile">Compare exports</button>
+        <button type="button" id="clear-inputs">Clear both</button>
+      </div>
+
+      <section class="section" id="results" aria-labelledby="result-heading">
+        <div class="result-head">
+          <h2 id="result-heading" tabindex="-1">Reconciliation results</h2>
+          <div class="actions">
+            <button type="button" id="download-backfill" disabled>Download missing CSV</button>
+            <button type="button" id="copy-markdown" disabled>Copy Markdown report</button>
+          </div>
+        </div>
+        <p class="status" id="result-status" role="status">Choose a sample or provide both exports.</p>
+        <p class="status" id="result-feedback" role="status" hidden></p>
+
+        <div id="result-content" hidden>
+          <dl id="comparison-status" class="metrics" aria-label="Comparison status by field"></dl>
+          <details id="issues" hidden>
+            <summary id="issues-summary">Comparison issues</summary>
+            <ul id="issues-list"></ul>
+          </details>
+          <section class="bucket" data-bucket="MISSING_IN_TABLE" aria-labelledby="missing-heading">
+            <div class="bucket-head"><h3 id="missing-heading">Missing from destination</h3><span class="count"></span></div>
+            <p class="hint">Orders in the source with no matching destination ID.</p>
+            <p class="totals"></p>
+            <p class="hint" id="backfill-fields" hidden>CSV columns: order_id, amount, currency, refund_status. Unavailable values are blank.</p>
+            <div class="bucket-rows"></div>
+          </section>
+          <section class="bucket" data-bucket="DUPLICATE_IN_TABLE" aria-labelledby="duplicate-heading">
+            <div class="bucket-head"><h3 id="duplicate-heading">Duplicated in destination</h3><span class="count"></span></div>
+            <p class="hint">An ID appears on multiple destination rows. Extras exclude the first row.</p>
+            <p class="totals"></p>
+            <div class="bucket-rows"></div>
+          </section>
+          <section class="bucket" data-bucket="VALUE_OR_REFUND_DRIFT" aria-labelledby="drift-heading">
+            <div class="bucket-head"><h3 id="drift-heading">Amount, currency or refund mismatch</h3><span class="count"></span></div>
+            <p class="hint">The same ID is present on both sides with a difference in a compared field.</p>
+            <div class="bucket-rows"></div>
+          </section>
+          <section class="bucket" data-bucket="ORPHAN_IN_TABLE" aria-labelledby="orphan-heading">
+            <div class="bucket-head"><h3 id="orphan-heading">No matching source order</h3><span class="count"></span></div>
+            <p class="hint">Destination rows whose ID does not appear in the source.</p>
+            <p class="totals"></p>
+            <div class="bucket-rows"></div>
+          </section>
+
+          <details id="markdown-details">
+            <summary>View Markdown report</summary>
+            <label>English reconciliation report
+              <textarea id="markdown-report" readonly spellcheck="false"></textarea>
+            </label>
+          </details>
+        </div>
+      </section>
+
+      <footer class="section pilot">
+        <h2>Found a missing or duplicate transaction?</h2>
+        <p><a href="./export-redactor.html">Redact the export</a> before sharing a sample. Book a <a href="./workflow-acceptance.html">$59 workflow acceptance pilot</a> to test how your authorized workflow handles new orders, replays, refunds, and backfill. <a href="mailto:z121245017@gmail.com">Email NovaCraft Studio</a>.</p>
+      </footer>
+    </main>
+  </div>
+  <script type="module">
+    import {
+      ExportInputError, MAX_EXPORT_BYTES, PRESETS, buildBackfillCsv, parseExport, reconcile, renderMarkdown,
+    } from './reconcile_diff_core.mjs';
+
+    const byId = (id) => document.getElementById(id);
+    const fields = ['id', 'amount', 'currency', 'refund'];
+    const fieldLabels = { id: 'Order ID', amount: 'Amount', currency: 'Currency', refund: 'Refund' };
+    const columnHints = {
+      id: ['orderid', 'saleid', 'paymentid', 'chargeid', 'transactionid', 'id'],
+      amount: ['amount', 'total', 'totalprice', 'saleamount', 'amountcents', 'price', 'gross'],
+      currency: ['currency', 'currencycode'],
+      refund: ['refundstatus', 'refunded', 'isrefunded', 'refund', 'status', 'financialstatus'],
+    };
+    const presetButtons = document.querySelectorAll('[data-preset]');
+    const compareButton = byId('run-reconcile');
+    const resultStatus = byId('result-status');
+    const resultContent = byId('result-content');
+    const feedback = byId('result-feedback');
+    const copyButton = byId('copy-markdown');
+    const downloadButton = byId('download-backfill');
+    const markdown = byId('markdown-report');
+    const sides = Object.fromEntries(['source', 'table'].map((name) => [name, {
+      name,
+      text: byId(name + '-text'),
+      format: byId(name + '-format'),
+      scale: byId(name + '-scale'),
+      file: byId(name + '-file'),
+      drop: byId(name + '-drop'),
+      status: byId(name + '-status'),
+      selectors: Object.fromEntries(fields.map((field) => [field, byId(name + '-' + field)])),
+      generation: 0,
+      selections: {},
+    }]));
+    let result;
+    let resultGeneration = 0;
+
+    function resetResult(message = 'Input or mapping changed. Compare the current exports.') {
+      result = undefined;
+      resultGeneration += 1;
+      resultStatus.textContent = message;
+      delete resultStatus.dataset.error;
+      delete resultStatus.dataset.state;
+      resultContent.hidden = true;
+      feedback.hidden = true;
+      copyButton.disabled = true;
+      downloadButton.disabled = true;
+      markdown.value = '';
+    }
+
+    function showFeedback(message) {
+      feedback.textContent = message;
+      feedback.hidden = false;
+    }
+
+    function showPreset(key) {
+      for (const button of presetButtons) {
+        button.setAttribute('aria-pressed', String(button.dataset.preset === key));
+      }
+    }
+
+    function textElement(tag, value) {
+      const element = document.createElement(tag);
+      element.textContent = value;
+      return element;
+    }
+
+    function setSideStatus(side, message, error = false) {
+      side.status.textContent = message;
+      side.status.dataset.error = String(error);
+    }
+
+    function suggestColumn(columns, field) {
+      const normalized = columns.map((column) => column.toLowerCase().replace(/[^a-z0-9]/g, ''));
+      for (const hint of columnHints[field]) {
+        const index = normalized.indexOf(hint);
+        if (index >= 0) return columns[index];
+      }
+      return '';
+    }
+
+    function setColumns(side, columns) {
+      for (const field of fields) {
+        const select = side.selectors[field];
+        const placeholder = textElement('option', field === 'id' ? 'Select a column' : 'Do not compare');
+        placeholder.value = '';
+        const options = document.createDocumentFragment();
+        options.append(placeholder);
+        for (const column of columns) {
+          const option = textElement('option', column);
+          option.value = column;
+          options.append(option);
+        }
+        select.replaceChildren(options);
+        select.disabled = columns.length === 0;
+        const previous = side.selections[field];
+        if (previous === '' || columns.includes(previous)) {
+          select.value = previous;
+        } else if (previous === undefined) {
+          select.value = suggestColumn(columns, field);
+        }
+        if (columns.length && (previous === undefined || previous !== select.value)) {
+          side.selections[field] = select.value;
+        }
+      }
+    }
+
+    function parseSide(side) {
+      clearTimeout(side.timer);
+      if (side.reading || side.fileError) return;
+      const text = side.text.value;
+      const format = side.format.value;
+      if (side.parsed && side.parsedText === text && side.parsedFormat === format) return side.parsed;
+      side.parsed = undefined;
+      if (!text.trim()) {
+        setColumns(side, []);
+        setSideStatus(side, 'Maximum 2 MiB.');
+        return;
+      }
+      try {
+        if (text.length > MAX_EXPORT_BYTES || new TextEncoder().encode(text).length > MAX_EXPORT_BYTES) {
+          throw new ExportInputError('Choose or paste an export up to 2 MiB.');
+        }
+        const parsed = parseExport(text, format);
+        side.parsed = parsed;
+        side.parsedText = text;
+        side.parsedFormat = format;
+        setColumns(side, parsed.columns);
+        setSideStatus(side, parsed.rows.length + ' rows · ' + parsed.columns.length + ' columns');
+        return parsed;
+      } catch (error) {
+        setColumns(side, []);
+        setSideStatus(side, error instanceof ExportInputError ? error.message : 'This export could not be read.', true);
+      }
+    }
+
+    function handleInput(side) {
+      side.generation += 1;
+      side.reading = false;
+      side.fileError = false;
+      showPreset();
+      resetResult();
+      clearTimeout(side.timer);
+      side.timer = setTimeout(() => parseSide(side), 120);
+    }
+
+    function csvLabel(record) {
+      const amount = record.amount ?? 'Unknown amount';
+      const currency = record.currency ?? 'unknown currency';
+      return amount + ' ' + currency;
+    }
+
+    function refundLabel(record) {
+      if (record.refund === null || record.refund === undefined) return 'Refund unknown';
+      if (record.refund === true) return 'Refunded';
+      if (record.refund === false) return 'Not refunded';
+      return String(record.refund);
+    }
+
+    function recordSummary(record) {
+      return 'Row ' + record.row + ' · ' + csvLabel(record) + ' · ' + refundLabel(record);
+    }
+
+    function totalsLabel(totals) {
+      return totals.map(({ amount, currency }) => amount + ' ' + (currency ?? '(currency unknown)')).join(' · ');
+    }
+
+    function renderList(container, values, renderItem, buttonLabel, batchSize = 60) {
+      const renderMore = textElement('button', buttonLabel);
+      renderMore.type = 'button';
+      renderMore.className = 'show-more';
+      let end = 0;
+      function appendBatch() {
+        const previousEnd = end;
+        end = Math.min(end + batchSize, values.length);
+        const fragment = document.createDocumentFragment();
+        for (const value of values.slice(previousEnd, end)) fragment.append(renderItem(value));
+        container.append(fragment);
+        renderMore.textContent = buttonLabel + ' (' + end + '/' + values.length + ' shown)';
+        renderMore.hidden = end === values.length;
+      }
+      renderMore.addEventListener('click', appendBatch);
+      appendBatch();
+      return renderMore;
+    }
+
+    function renderBucket(key, columns, cellValues, totals, totalTitle) {
+      const section = document.querySelector('[data-bucket="' + key + '"]');
+      const entries = result.buckets[key];
+      section.querySelector('.count').textContent = String(entries.length);
+      if (totalTitle) {
+        const totalsElement = section.querySelector('.totals');
+        totalsElement.textContent = totals.length ? totalTitle + ': ' + totalsLabel(totals) : '';
+        totalsElement.hidden = totals.length === 0;
+      }
+      const container = section.querySelector('.bucket-rows');
+      if (!entries.length) {
+        container.replaceChildren();
+        return;
+      }
+      const table = document.createElement('table');
+      table.setAttribute('aria-labelledby', section.getAttribute('aria-labelledby'));
+      const headings = table.createTHead().insertRow();
+      for (const column of columns) {
+        const heading = textElement('th', column);
+        heading.scope = 'col';
+        headings.append(heading);
+      }
+      const more = renderList(table.createTBody(), entries, (entry) => {
+        const row = document.createElement('tr');
+        cellValues(entry).forEach((value, index) => {
+          const cell = textElement(index === 0 ? 'th' : 'td', value);
+          cell.dataset.label = columns[index];
+          if (index === 0) cell.scope = 'row';
+          row.append(cell);
+        });
+        return row;
+      }, 'Show more rows');
+      container.replaceChildren(table, more);
+    }
+
+    function renderResult() {
+      const messages = {
+        COMPARED: 'COMPARED · The mapped fields were checked across both exports.',
+        PARTIAL: 'PARTIAL · Review the per-field status before using these results.',
+        BLOCKED: 'BLOCKED · Resolve the issues below to complete this comparison.',
+      };
+      resultStatus.textContent = messages[result.status];
+      resultStatus.dataset.state = result.status;
+      resultStatus.dataset.error = String(result.status === 'BLOCKED');
+      const dimensions = fields.map((field) => {
+        const group = document.createElement('div');
+        const state = textElement('dd', result.dimensions[field]);
+        state.dataset.state = result.dimensions[field];
+        group.append(textElement('dt', fieldLabels[field]), state);
+        return group;
+      });
+      byId('comparison-status').replaceChildren(...dimensions);
+
+      const issues = byId('issues');
+      issues.hidden = result.issues.length === 0;
+      issues.open = result.status === 'BLOCKED';
+      const issuesList = byId('issues-list');
+      issuesList.replaceChildren();
+      issues.querySelector('.show-more')?.remove();
+      byId('issues-summary').textContent = 'Comparison issues (' + result.issues.length + ')';
+      if (result.issues.length) {
+        const more = renderList(issuesList, result.issues, ({ side, row, id, field, reason }) => textElement('li',
+          (side === 'source' ? 'Source A' : 'Destination B') + (row === null ? '' : ', row ' + row)
+          + (id ? ' (' + id + ')' : '') + ' · ' + fieldLabels[field] + ' · ' + reason), 'Show more issues');
+        issues.append(more);
+      }
+
+      const listCells = ({ id, row, ...values }) => [id, row, csvLabel(values), refundLabel(values)];
+      renderBucket('MISSING_IN_TABLE', ['Order ID', 'Source row', 'Amount', 'Refund'], listCells,
+        result.totals.missing, 'Known missing amounts');
+      renderBucket('DUPLICATE_IN_TABLE', ['Order ID', 'Destination rows', 'Extra amounts'],
+        ({ id, rows, extraAmounts }) => [id, rows.map(recordSummary).join('\n'), totalsLabel(extraAmounts) || 'Unknown'],
+        result.totals.duplicate, 'Known extra amounts');
+      renderBucket('VALUE_OR_REFUND_DRIFT', ['Order ID', 'Source A', 'Destination B', 'Changed fields'],
+        ({ id, source, table, fields: changed }) =>
+          [id, recordSummary(source), recordSummary(table), changed.map((field) => fieldLabels[field]).join(', ')]);
+      renderBucket('ORPHAN_IN_TABLE', ['Order ID', 'Destination row', 'Amount', 'Refund'], listCells,
+        result.totals.orphan, 'Known orphan amounts');
+
+      markdown.value = renderMarkdown(result);
+      resultContent.hidden = false;
+      copyButton.disabled = false;
+      downloadButton.disabled = result.buckets.MISSING_IN_TABLE.length === 0;
+      byId('backfill-fields').hidden = downloadButton.disabled;
+    }
+
+    function runComparison() {
+      resetResult();
+      const source = parseSide(sides.source);
+      const table = parseSide(sides.table);
+      if (!source || !table) {
+        resultStatus.textContent = 'BLOCKED · Provide two readable exports before comparing.';
+        resultStatus.dataset.state = 'BLOCKED';
+        resultStatus.dataset.error = 'true';
+        return;
+      }
+      const mapping = Object.fromEntries(Object.values(sides).map((side) => [side.name, {
+        ...Object.fromEntries(fields.map((field) => [field, side.selectors[field].value])),
+        amount_scale: side.scale.validity.valid ? Number(side.scale.value) : Number.NaN,
+      }]));
+      try {
+        result = reconcile(source, table, mapping);
+        renderResult();
+        byId('result-heading').focus();
+      } catch (error) {
+        result = undefined;
+        resultStatus.textContent = error instanceof ExportInputError ? error.message : 'The comparison could not be completed.';
+        resultStatus.dataset.error = 'true';
+      }
+    }
+
+    async function openFile(side, files) {
+      if (!files.length) return;
+      const ticket = ++side.generation;
+      clearTimeout(side.timer);
+      side.reading = false;
+      side.fileError = true;
+      side.text.value = '';
+      side.selections = {};
+      setColumns(side, []);
+      showPreset();
+      resetResult();
+      if (files.length !== 1 || files[0].size > MAX_EXPORT_BYTES) {
+        setSideStatus(side, 'Choose one file up to 2 MiB.', true);
+        return;
+      }
+      side.reading = true;
+      setSideStatus(side, 'Reading this file in your browser…');
+      const [file] = files;
+      try {
+        const text = await file.text();
+        if (ticket !== side.generation) return;
+        const extension = file.name.split('.').at(-1).toLowerCase();
+        side.format.value = { csv: 'csv', json: 'json', jsonl: 'jsonl', ndjson: 'jsonl' }[extension] ?? 'auto';
+        side.text.value = text;
+        side.reading = false;
+        side.fileError = false;
+        parseSide(side);
+      } catch {
+        if (ticket !== side.generation) return;
+        side.reading = false;
+        setSideStatus(side, 'The file could not be read. Choose it again or paste the export.', true);
+      }
+    }
+
+    function setInputs(preset) {
+      for (const side of Object.values(sides)) {
+        side.generation += 1;
+        side.reading = false;
+        side.fileError = false;
+        side.parsed = undefined;
+        side.text.value = preset?.[side.name + 'Text'] ?? '';
+        side.format.value = preset?.[side.name + 'Format'] ?? 'auto';
+        side.scale.value = preset?.mapping[side.name].amount_scale ?? 0;
+        side.selections = { ...preset?.mapping[side.name] };
+        parseSide(side);
+      }
+    }
+
+    for (const button of presetButtons) {
+      button.addEventListener('click', () => {
+        setInputs(PRESETS[button.dataset.preset]);
+        showPreset(button.dataset.preset);
+        runComparison();
+      });
+    }
+
+    for (const side of Object.values(sides)) {
+      byId(side.name + '-choose').addEventListener('click', () => side.file.click());
+      side.file.addEventListener('change', () => {
+        const files = Array.from(side.file.files);
+        side.file.value = '';
+        return openFile(side, files);
+      });
+      side.drop.addEventListener('dragover', (event) => {
+        if (!event.dataTransfer.types.includes('Files')) return;
+        event.preventDefault();
+        event.dataTransfer.dropEffect = 'copy';
+        side.drop.dataset.dragging = 'true';
+      });
+      side.drop.addEventListener('dragleave', () => { delete side.drop.dataset.dragging; });
+      side.drop.addEventListener('drop', (event) => {
+        event.preventDefault();
+        delete side.drop.dataset.dragging;
+        return openFile(side, Array.from(event.dataTransfer.files));
+      });
+      for (const field of fields) {
+        side.selectors[field].addEventListener('change', () => {
+          side.selections[field] = side.selectors[field].value;
+          showPreset();
+          resetResult();
+        });
+      }
+      side.scale.addEventListener('input', () => {
+        showPreset();
+        resetResult();
+      });
+      side.text.addEventListener('input', () => handleInput(side));
+      side.format.addEventListener('change', () => handleInput(side));
+    }
+
+    document.addEventListener('dragover', (event) => {
+      if (event.dataTransfer.types.includes('Files')) event.preventDefault();
+    });
+    document.addEventListener('drop', (event) => {
+      if (event.dataTransfer.files.length) event.preventDefault();
+    });
+    compareButton.addEventListener('click', runComparison);
+    byId('clear-inputs').addEventListener('click', () => {
+      setInputs();
+      showPreset();
+      resetResult('Choose a sample or provide both exports.');
+      sides.source.text.focus();
+    });
+
+    copyButton.addEventListener('click', async () => {
+      if (!result) return;
+      const ticket = resultGeneration;
+      try {
+        await navigator.clipboard.writeText(markdown.value);
+        if (ticket === resultGeneration) showFeedback('Markdown report copied.');
+      } catch {
+        if (ticket !== resultGeneration) return;
+        byId('markdown-details').open = true;
+        markdown.focus();
+        markdown.select();
+        showFeedback('Use your copy shortcut to copy the selected report.');
+      }
+    });
+
+    downloadButton.addEventListener('click', () => {
+      if (!result) return;
+      const url = URL.createObjectURL(new Blob([buildBackfillCsv(result)], { type: 'text/csv;charset=utf-8' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'missing-backfill.csv';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showFeedback('Missing transactions prepared for download.');
+    });
+  </script>
+</body>
+</html>
