@@ -14,6 +14,23 @@ const steps = [
 
 const serviceUrl = (name) => new URL('../services/' + name, import.meta.url);
 
+test('all six service mastheads keep the same local NC mark on the portal link', () => {
+  // Four tools only permit inline styles. Keep their embedded mark in sync with the services stylesheet.
+  const markStyle = (css) => css.match(/\.brand-mark\s*\{([^}]+)\}/)?.[1].replace(/\s+/g, ' ').trim();
+  const hubCss = readFileSync(serviceUrl('styles.css'), 'utf8');
+  const reference = markStyle(hubCss);
+  assert.ok(reference);
+  for (const name of ['index.html', ...steps]) {
+    const html = readFileSync(serviceUrl(name), 'utf8');
+    const header = html.match(/<header\b[^>]*>([\s\S]+?)<\/header>/)?.[1];
+    assert.match(header, /<a\b[^>]*href="\.\.\/"[^>]*>\s*<span class="brand-mark" aria-hidden="true">NC<\/span>[\s\S]*?NovaCraft Studio[\s\S]*?<\/a>/, name);
+    const stylesheet = name === 'index.html' ? hubCss : html.match(/<style>([\s\S]*?)<\/style>/)[1];
+    assert.equal(markStyle(stylesheet), reference, name);
+    assert.match(stylesheet, /color-scheme:\s*dark\b/, name);
+    assert.match(html, /connect-src 'none'/, name);
+  }
+});
+
 test('the service index and all five workbench pages link forward and backward in the same order', () => {
   const index = readFileSync(serviceUrl('index.html'), 'utf8');
   const suite = index.match(/<section class="workbench-suite"[^>]*>([\s\S]*?)<\/section>/);

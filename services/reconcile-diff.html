@@ -42,8 +42,38 @@
       font: 15px/1.56 ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
     .wrap { width: min(1080px, 100% - 40px); margin-inline: auto; padding-bottom: 48px; }
-    .topbar { min-height: 66px; justify-content: space-between; border-bottom: 1px solid var(--border); }
-    .brand { color: var(--text); font-weight: 750; text-decoration: none; }
+    .topbar {
+      width: min(1200px, calc(100% - 40px));
+      margin-inline: auto;
+      min-height: 66px;
+      padding-block: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    @media (max-width: 640px) {
+      .topbar { width: calc(100% - 28px); min-height: 56px; padding-block: 10px; }
+    }
+    .brand {
+      display: inline-flex; align-items: center; gap: 10px;
+      color: var(--text); font-size: 15.5px; font-weight: 700; text-decoration: none;
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      flex: none;
+      display: inline-grid;
+      place-items: center;
+      border: 1px solid #345570;
+      border-bottom: 3px solid var(--accent);
+      border-radius: 8px;
+      background: #14283b;
+      color: #b9eaff;
+      font: 700 14px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
     a { color: var(--accent); text-underline-offset: 3px; }
     a:hover { color: var(--text); }
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
@@ -56,7 +86,7 @@
     .section { margin-top: 24px; }
     fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
     legend { padding: 0; margin-bottom: 8px; font-weight: 650; }
-    .actions, .topbar, .drop-zone, .result-head, .bucket-head {
+    .actions, .drop-zone, .result-head, .bucket-head {
       display: flex;
       align-items: center;
       flex-wrap: wrap;
@@ -217,11 +247,11 @@
   </style>
 </head>
 <body>
+  <header class="topbar">
+    <a class="brand" href="../"><span class="brand-mark" aria-hidden="true">NC</span>NovaCraft Studio</a>
+    <a href="./">All services</a>
+  </header>
   <div class="wrap">
-    <header class="topbar">
-      <a class="brand" href="../">NovaCraft Studio</a>
-      <a href="./">All services</a>
-    </header>
     <nav class="workbench-steps" aria-label="Workflow sync self-check steps">
       <a href="./blueprint-auditor.html">1. Audit blueprint</a>
       <a href="./export-redactor.html">2. Redact export</a>

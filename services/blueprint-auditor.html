@@ -45,20 +45,42 @@
 
     .wrap { width: min(940px, 100% - 40px); margin-inline: auto; padding-bottom: 48px; }
     .topbar {
+      width: min(1200px, calc(100% - 40px));
+      margin-inline: auto;
       min-height: 66px;
+      padding-block: 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 12px;
-      padding-block: 8px;
+      gap: 8px 12px;
       border-bottom: 1px solid var(--border);
     }
-    .brand { color: var(--text); font-weight: 750; text-decoration: none; }
+    @media (max-width: 640px) {
+      .topbar { width: calc(100% - 28px); min-height: 56px; padding-block: 10px; }
+    }
+    .brand {
+      display: inline-flex; align-items: center; gap: 10px;
+      color: var(--text); font-size: 15.5px; font-weight: 700; text-decoration: none;
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      flex: none;
+      display: inline-grid;
+      place-items: center;
+      border: 1px solid #345570;
+      border-bottom: 3px solid var(--accent);
+      border-radius: 8px;
+      background: #14283b;
+      color: #b9eaff;
+      font: 700 14px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
     .topbar .actions > a { color: var(--muted); }
     a { color: var(--accent); text-underline-offset: 3px; }
     a:hover { color: var(--text); }
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    textarea::placeholder { color: var(--muted); opacity: 1; }
     .intro { margin: 30px 0 24px; }
     h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.09; letter-spacing: -.035em; margin: 0 0 10px; }
     h2 { font-size: 20px; line-height: 1.25; margin: 0 0 8px; }
@@ -166,7 +188,6 @@
 
     @media (max-width: 620px) {
       .wrap { width: calc(100% - 28px); }
-      .topbar { min-height: 56px; }
       .intro { margin: 25px 0 18px; }
       table, tbody, tbody th, tbody td { display: block; }
       colgroup { display: none; }
@@ -207,16 +228,16 @@
   </style>
 </head>
 <body>
+  <header class="topbar">
+    <a class="brand" href="../"><span class="brand-mark" aria-hidden="true">NC</span>NovaCraft Studio</a>
+    <div class="actions">
+      <label class="language-control"><span data-zh="语言">Language</span>
+        <select id="audit-language"><option value="en">English</option><option value="zh">中文</option></select>
+      </label>
+      <a href="./workflow-acceptance.html" data-zh="试单范围">Pilot scope</a>
+    </div>
+  </header>
   <div class="wrap">
-    <header class="topbar">
-      <a class="brand" href="../">NovaCraft Studio</a>
-      <div class="actions">
-        <label class="language-control"><span data-zh="语言">Language</span>
-          <select id="audit-language"><option value="en">English</option><option value="zh">中文</option></select>
-        </label>
-        <a href="./workflow-acceptance.html" data-zh="试单范围">Pilot scope</a>
-      </div>
-    </header>
     <nav class="workbench-steps" aria-label="Workflow sync self-check steps">
       <a href="./blueprint-auditor.html" aria-current="page" data-zh="1. 蓝图体检">1. Audit blueprint</a>
       <a href="./export-redactor.html" data-zh="2. 导出脱敏">2. Redact export</a>

@@ -22,6 +22,7 @@
   <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
   <style>
     :root {
+      color-scheme: dark;
       --bg: #0b1019;
       --surface: #121926;
       --surface-2: #0f1520;
@@ -44,12 +45,39 @@
       font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       line-height: 1.6;
     }
-    .wrap { max-width: 920px; margin: 0 auto; padding: 32px 20px 64px; }
+    .wrap { max-width: 920px; margin: 0 auto; padding: 0 20px 64px; }
     .topbar {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 12px; padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 0;
+      width: min(1200px, calc(100% - 40px));
+      margin-inline: auto;
+      min-height: 66px;
+      padding-block: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      border-bottom: 1px solid var(--border);
     }
-    .brand { font-weight: 700; color: var(--text); text-decoration: none; font-size: 15px; }
+    @media (max-width: 640px) {
+      .topbar { width: calc(100% - 28px); min-height: 56px; padding-block: 10px; }
+    }
+    .brand {
+      display: inline-flex; align-items: center; gap: 10px;
+      color: var(--text); font-size: 15.5px; font-weight: 700; text-decoration: none;
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      flex: none;
+      display: inline-grid;
+      place-items: center;
+      border: 1px solid #345570;
+      border-bottom: 3px solid var(--accent);
+      border-radius: 8px;
+      background: #14283b;
+      color: #b9eaff;
+      font: 700 14px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
     .nav { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13.5px; }
     .nav a { color: var(--muted); text-decoration: none; }
     .nav a:hover { color: var(--accent); }
@@ -71,6 +99,8 @@
     .hero-actions { margin-top: 16px; }
     .hero-actions .btn { min-height: 44px; }
     .cta-box h2 { margin-top: 0; }
+    .inquiry-note { margin-top: 14px; }
+    .cta-box > p:last-child { margin-bottom: 0; }
     .offer-options { min-width: 0; padding: 0; margin: 0 0 14px; border: 0; }
     .offer-options legend { padding: 0; margin-bottom: 8px; font-weight: 600; }
     .offer-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
@@ -92,15 +122,17 @@
       width: 100%; min-height: 90px; padding: 8px; border: 1px solid var(--border);
       background: var(--surface-2); color: var(--text);
     }
-    .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    a:focus-visible, .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
     button.btn { cursor: pointer; }
     @media (max-width: 500px) {
-      .wrap { padding-top: 18px; }
-      .topbar { gap: 8px 12px; padding-bottom: 12px; }
+      .wrap { padding-inline: 14px; }
       .nav { gap: 10px; }
       .pilot-hero { padding-top: 14px; }
-      .hero-actions { gap: 8px; }
+      .btn-row.hero-actions { gap: 8px; }
       .hero-actions .btn { padding-inline: 10px; }
+      #pilot-inquiry .btn-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      #pilot-email { grid-column: 1 / -1; }
+      #pilot-inquiry .btn { min-height: 44px; justify-content: center; padding-inline: 6px; text-align: center; }
       th, td { padding: 8px 6px; overflow-wrap: anywhere; }
     }
     h1 { margin: 12px 0 10px; font-size: 30px; line-height: 1.25; letter-spacing: -0.02em; }
@@ -183,14 +215,14 @@
   </style>
 </head>
 <body>
+  <header class="topbar">
+    <a class="brand" href="../"><span class="brand-mark" aria-hidden="true">NC</span>NovaCraft Studio</a>
+    <nav class="nav" aria-label="Primary">
+      <a href="./">All services</a>
+      <a href="./workflow-checker.html">Free checker</a>
+    </nav>
+  </header>
   <div class="wrap">
-    <header class="topbar">
-      <a class="brand" href="../">NovaCraft Studio</a>
-      <nav class="nav" aria-label="Primary">
-        <a href="./">All services</a>
-        <a href="./workflow-checker.html">Free checker</a>
-      </nav>
-    </header>
     <section class="pilot-hero" aria-labelledby="pilot-title">
       <h1 id="pilot-title">Missing or duplicate orders in Airtable or Google Sheets?</h1>
       <p class="hero-summary">Fix a broken order sync, or independently check a workflow before handing it to a client.</p>
@@ -221,22 +253,19 @@
             <span class="offer-heading"><input type="radio" name="pilot-plan" value="Fix + Proof ($149)" aria-labelledby="fix-name fix-price" checked>
               <span id="fix-name">Single-Flow Fix + 4-Gate Proof</span></span>
             <span class="offer-price" id="fix-price"><strong>$149</strong> fixed · $0 upfront</span>
-            <span class="offer-scope">For merchants. We diagnose and repair one broken Make, n8n, Zapier, or scripted sync in your authorized test workspace, or deliver a workflow or script you can import.</span>
-            <span class="offer-scope">You get a four-check report with event IDs and one post-fix re-test. Replay a test order yourself to verify the result.</span>
+            <span class="offer-scope">For merchants. We diagnose and fix one Make, n8n, Zapier or scripted sync in your authorized test workspace, or deliver the fix as importable JSON or a script.</span>
+            <span class="offer-scope">Replay your test order. Get a four-check report with event IDs and one post-fix re-test.</span>
           </label>
           <label class="offer-card">
             <span class="offer-heading"><input type="radio" name="pilot-plan" value="Verification Only ($59)" aria-labelledby="verify-name verify-price">
               <span id="verify-name">Independent Verification Only</span></span>
             <span class="offer-price" id="verify-price"><strong>$59</strong> fixed · $0 upfront</span>
-            <span class="offer-scope">For agencies with a developer handling the fix. Get an independent check of one workflow before client handoff.</span>
-            <span class="offer-scope">We deliver a one-page PASS / FAIL / BLOCKED report for all four checks with event IDs, then re-test once after your developer's fix. Hands-on repairs are quoted separately.</span>
+            <span class="offer-scope">For agencies with a developer. Verify one workflow before client handoff.</span>
+            <span class="offer-scope">Get a one-page PASS / FAIL / BLOCKED report for all four checks with event IDs. We re-test once after your developer’s fix. Repairs are quoted separately.</span>
           </label>
         </div>
       </fieldset>
-      <p class="small">We agree on scope before work starts. Pay by PayPal or Base USDC after you accept the result.
-        Multi-system rebuilds and bulk historical data cleanup require a separate quote.</p>
-      <p>Tell us which apps are connected, what went wrong and what test material is available.
-        Please leave out production credentials and real customer data.</p>
+      <p class="small">Pay by PayPal or Base USDC after you accept the result.</p>
       <div class="btn-row">
         <a class="btn btn-primary" id="pilot-email" href="mailto:z121245017@gmail.com?subject=Workflow%20inquiry%20(%24149%20Fix%20%2B%20Proof%20or%20%2459%20Verification%20Only)&amp;body=Connected%20apps%20(source%20to%20destination)%3A%0D%0ASymptom%20and%20expected%20result%3A%0D%0AAvailable%20test%20material%20(authorized%20test%20workspace%20or%20redacted%20exports)%3A%0D%0APlease%20omit%20production%20credentials%20and%20real%20customer%20data.">Email z121245017@gmail.com</a>
         <button class="btn btn-secondary" type="button" data-copy-pilot="address">Copy email address</button>
@@ -245,6 +274,8 @@
       <noscript><p class="small">In your email subject, keep the service you want.</p></noscript>
       <p class="small copy-feedback" id="pilot-copy-feedback" role="status"></p>
       <textarea class="copy-fallback" id="pilot-copy-fallback" aria-label="Text to copy" readonly hidden></textarea>
+      <p class="inquiry-note">Share the connected apps, the symptom and available test material. Leave out production credentials and real customer data.</p>
+      <p class="small">We agree on scope before work starts. Multi-system rebuilds and bulk historical data cleanup require a separate quote.</p>
     </section>
 
     <h2>Why Basic "Happy-Path" Tests Miss Real Sync Bugs (Before vs. After)</h2>
